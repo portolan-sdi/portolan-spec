@@ -1,0 +1,209 @@
+/* Spec explorer. Questions on the left, the folder tree on the right.
+   The rules behind a file open in a popup on that file. Everything is
+   scoped to #explorer. The token names match
+   site/assets/stylesheets/_brand-vars.css. The fallbacks apply when the
+   page runs outside the site. Light only, square corners. */
+
+#explorer {
+  --x-bg: var(--color-background, #fcfcfa);
+  --x-bg-soft: #f5f5f1;
+  --x-paper: #ffffff;
+  --x-ink: var(--color-text, #16170f);
+  --x-ink-2: #3d3f33;
+  --x-ink-3: #6b6d61;
+  --x-line: var(--color-rule, #16170f);
+  --x-line-soft: var(--color-rule-soft, #d6d5ca);
+  --x-blue: var(--color-accent, #4163cc);
+  --x-blue-ink: var(--color-link-hover, #2d4aa8);
+  --x-tint: #eef1fa;
+  --x-tint-2: #d9e2fb;
+  --x-red: var(--color-danger, #a3271f);
+  --x-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --x-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --x-top: 72px;   /* clears the site header */
+
+  color: var(--x-ink);
+  font-family: var(--x-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  box-sizing: border-box;
+  /* main.js sets the width and left margin from the viewport. */
+}
+#explorer[data-mode="local"] { --x-top: 20px; }
+
+/* Resets against the site theme, which styles lists, quotes, code, and
+   headings inside its content area. */
+#explorer *, #explorer *::before, #explorer *::after { box-sizing: border-box; }
+#explorer ul, #explorer li { list-style: none; margin: 0; padding: 0; }
+#explorer li::marker { content: none; }
+#explorer code { background: none; padding: 0; border-radius: 0; box-shadow: none; color: inherit; font-family: var(--x-mono); font-size: 0.88em; font-variant-ligatures: none; }
+#explorer h3, #explorer p, #explorer fieldset, #explorer legend { margin: 0; padding: 0; border: 0; min-width: 0; }
+#explorer button, #explorer select { font: inherit; color: inherit; border-radius: 0; margin: 0; }
+#explorer button, #explorer select, #explorer summary, #explorer label { cursor: pointer; }
+#explorer :focus-visible { outline: 2px solid var(--x-blue); outline-offset: 2px; }
+#explorer [hidden] { display: none; }
+
+#explorer .x-links { display: none; }
+#explorer .x-links path { fill: none; stroke: var(--x-blue); stroke-width: 1; shape-rendering: crispEdges; }
+#explorer .x-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
+#explorer .x-left, #explorer .x-right { min-width: 0; }
+@media (min-width: 820px) {
+  #explorer .x-grid { grid-template-columns: minmax(210px, 230px) minmax(0, 1fr); gap: 32px; }
+  #explorer .x-left { position: sticky; top: var(--x-top); }
+  #explorer .x-links { display: block; position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+}
+
+/* ---------------------------------------------------------------- questions */
+#explorer .x-part { display: grid; gap: 12px; }
+#explorer .x-part + .x-part { margin-top: 26px; }
+#explorer .x-part legend {
+  display: flex; justify-content: space-between; align-items: baseline; width: 100%;
+  font-size: 15px; font-weight: 700; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--x-line);
+}
+#explorer .x-q { display: grid; gap: 4px; margin: -4px -8px; padding: 4px 8px; }
+#explorer .x-q > label { font-size: 13px; line-height: 1.35; color: var(--x-ink-2); }
+#explorer .x-q select, #explorer .x-multi > summary {
+  width: 100%; height: 34px; padding: 0 30px 0 10px; font-size: 14px; font-weight: 600; line-height: 32px;
+  color: var(--x-ink); background-color: var(--x-paper); border: 1px solid var(--x-line-soft);
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2316170f'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#explorer .x-q select:hover, #explorer .x-multi > summary:hover, #explorer .x-multi[open] > summary { border-color: var(--x-ink); }
+#explorer .x-multi { position: relative; }
+#explorer .x-multi > summary { display: block; list-style: none; }
+#explorer .x-multi > summary::-webkit-details-marker { display: none; }
+#explorer .x-multi-list {
+  position: absolute; z-index: 5; left: 0; right: 0; top: 33px; padding: 4px 0;
+  background: var(--x-paper); border: 1px solid var(--x-ink);
+}
+#explorer .x-multi-list label { display: flex; gap: 9px; align-items: baseline; padding: 6px 10px; font-size: 14px; line-height: 1.35; }
+#explorer .x-multi-list label:hover { background: var(--x-bg-soft); }
+#explorer .x-multi-list input { accent-color: var(--x-ink); margin: 0; flex: none; position: relative; top: 1px; }
+#explorer .x-act { font-size: 13px; font-weight: 400; color: var(--x-blue-ink); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+#explorer .x-act:hover { color: var(--x-ink); }
+#explorer .x-done { display: flex; gap: 18px; margin-top: 22px; }
+
+/* ---------------------------------------------------------------- tree */
+#explorer .x-fig { position: relative; border: 1px solid var(--x-line); background: var(--x-paper); }
+#explorer .x-fig-body { padding: 0 0 12px; overflow-x: auto; }
+#explorer .x-tree-out { margin-top: 12px; border-top: 1px solid var(--x-line-soft); }
+#explorer .x-fig-body > .x-tree > .x-row:first-child:not(.is-addr) { margin-top: 12px; }
+/* An address is the place the files live. It sits in a bar above them. */
+#explorer .x-row.is-addr .x-row-btn { background: var(--x-bg-soft); height: 30px; }
+#explorer .x-row.is-addr .x-name { color: var(--x-ink-2); }
+#explorer .x-row.is-addr + .x-row:not(.is-addr) { margin-top: 8px; box-shadow: 0 -8px 0 var(--x-paper), 0 -9px 0 var(--x-line-soft); }
+#explorer .x-row-btn {
+  display: flex; align-items: stretch; width: 100%; min-width: min-content; height: 28px;
+  padding: 0 12px; background: none; border: 0; text-align: left;
+}
+#explorer button.x-row-btn:hover, #explorer button.x-row-btn[aria-expanded="true"] { background: var(--x-bg-soft); }
+#explorer .x-cell { width: 20px; flex: none; position: relative; }
+#explorer .x-cell.pipe::before, #explorer .x-cell.tee::before, #explorer .x-cell.elbow::before {
+  content: ""; position: absolute; left: 7px; top: 0; width: 0; border-left: 1px solid var(--x-ink-3);
+}
+#explorer .x-cell.pipe::before, #explorer .x-cell.tee::before { bottom: 0; }
+#explorer .x-cell.elbow::before { height: 14px; }
+#explorer .x-cell.tee::after, #explorer .x-cell.elbow::after {
+  content: ""; position: absolute; left: 7px; top: 14px; width: 10px; border-top: 1px solid var(--x-ink-3);
+}
+#explorer .x-name {
+  flex: none; font-family: var(--x-mono); font-size: 12.5px; align-self: center; white-space: nowrap;
+  color: var(--x-ink); font-variant-ligatures: none;
+}
+#explorer .x-row.is-broken .x-name { color: var(--x-red); text-decoration: underline wavy var(--x-red); text-underline-offset: 3px; }
+/* A dotted line joins each name to its label. */
+#explorer .x-lead { flex: 1 1 8px; min-width: 8px; align-self: center; margin: 0 6px; border-top: 1px dotted var(--x-ink-3); opacity: 0.55; }
+#explorer .x-note {
+  flex: 0 1 auto; min-width: 10ch; align-self: center; text-align: right;
+  font-size: 12.5px; color: var(--x-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* The figure has two faces: the files, and the JSON they hold. */
+#explorer .x-faces { display: flex; justify-content: flex-end; margin-bottom: -1px; }
+#explorer .x-face {
+  position: relative; font-size: 13px; padding: 5px 14px; color: var(--x-ink-3);
+  background: var(--x-bg); border: 1px solid var(--x-line-soft); border-bottom-color: var(--x-line);
+}
+#explorer .x-face + .x-face { margin-left: -1px; }
+#explorer .x-face[aria-pressed="true"] {
+  z-index: 1; color: var(--x-ink); font-weight: 600; background: var(--x-paper);
+  border-color: var(--x-line); border-bottom-color: var(--x-paper);
+}
+#explorer .x-fig.is-turned { animation: x-turn 160ms ease-out; }
+@keyframes x-turn { from { opacity: 0; } to { opacity: 1; } }
+#explorer .x-doc + .x-doc { border-top: 1px solid var(--x-line-soft); }
+#explorer .x-doc { padding-bottom: 12px; overflow-x: auto; }
+#explorer .x-doc h3 { font-family: var(--x-mono); font-size: 12.5px; font-weight: 600; padding: 12px 12px 6px; font-variant-ligatures: none; }
+#explorer .x-jline .x-row-btn { height: 20px; }
+#explorer .x-jline .x-name { font-size: 12px; white-space: pre; }
+
+/* ---------------------------------------------------------------- rules popup */
+#explorer .x-tip {
+  position: absolute; z-index: 4; overflow-y: auto; overscroll-behavior: contain;
+  padding: 12px 14px; background: var(--x-paper); border: 1px solid var(--x-line);
+  box-shadow: 4px 4px 0 rgba(22, 23, 15, 0.12);
+  display: grid; gap: 12px; font-size: 13px; line-height: 1.5;
+}
+#explorer .x-tip[hidden] { display: none; }
+#explorer .x-tip section { display: grid; gap: 8px; }
+#explorer .x-tip h3 { font-family: var(--x-sans); font-size: 13px; font-weight: 700; color: var(--x-ink); }
+#explorer .x-tip a { color: var(--x-blue-ink); text-underline-offset: 3px; }
+#explorer .x-tip h3 a { color: var(--x-ink); }
+#explorer .x-rule { color: var(--x-ink-2); }
+#explorer .x-rule > a:first-child { font-family: var(--x-mono); font-size: 12px; font-weight: 600; text-decoration: none; }
+#explorer .x-rule > a:first-child:hover { text-decoration: underline; }
+#explorer .x-sev { font-size: 12px; color: var(--x-ink-3); }
+#explorer .x-rule.is-broken, #explorer .x-rule.is-broken .x-sev { color: var(--x-red); }
+#explorer .x-tip .x-act { justify-self: start; }
+
+/* ---------------------------------------------------------------- changes */
+/* A tint joins a question and its files under the pointer. What the last
+   change added comes in with the tint. What it removed stays for a
+   moment with a strike, then closes. */
+#explorer .x-q.is-tint, #explorer .x-row.is-tint .x-row-btn { background-color: var(--x-tint); }
+#explorer .x-row.is-tint button.x-row-btn:hover { background-color: var(--x-tint); }
+#explorer .x-row.is-new .x-row-btn { animation: x-new 2.4s ease-out; }
+@keyframes x-new { 0%, 30% { background-color: var(--x-tint-2); } 100% { background-color: transparent; } }
+#explorer .x-row.is-gone { overflow: hidden; animation: x-gone 1.8s ease-in forwards; }
+#explorer .x-row.is-gone .x-name, #explorer .x-row.is-gone .x-note { text-decoration: line-through; color: var(--x-ink-3); }
+@keyframes x-gone { 0%, 55% { height: 28px; opacity: 0.7; } 100% { height: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #explorer .x-row.is-new .x-row-btn { animation: none; }
+  #explorer .x-row.is-gone { display: none; }
+  #explorer .x-fig.is-turned { animation: none; }
+}
+
+/* ---------------------------------------------------------------- errors */
+#explorer .x-error { border: 1px solid var(--x-red); color: var(--x-red); background: var(--x-paper); padding: 10px 14px; margin-bottom: 20px; font-size: 14px; }
+#explorer .x-error ul { margin: 6px 0 0; padding-left: 18px; color: var(--x-ink); font-family: var(--x-mono); font-size: 12px; }
+
+/* ---------------------------------------------------------------- rule sections */
+/* A popup lists the spec sections. Each one opens its rules. */
+#explorer .x-sec { display: grid; gap: 8px; }
+#explorer .x-sec > summary {
+  display: flex; align-items: baseline; gap: 8px; cursor: pointer; list-style: none;
+  font-family: var(--x-sans); font-size: 13px; font-weight: 700; color: var(--x-ink);
+}
+#explorer .x-sec > summary::-webkit-details-marker { display: none; }
+#explorer .x-sec > summary::before { content: "+"; width: 10px; font-family: var(--x-mono); font-weight: 400; color: var(--x-ink-3); }
+#explorer .x-sec[open] > summary::before { content: "−"; }
+#explorer .x-sec > summary a { color: var(--x-ink); }
+#explorer .x-count { font-family: var(--x-mono); font-size: 12px; font-weight: 400; color: var(--x-ink-3); }
+#explorer .x-sec > .x-rule { margin: 0 0 0 18px; }
+
+/* The rules for products that consume a catalog: a box of its own, below
+   the catalog and apart from it. */
+#explorer details.x-global { padding: 8px 12px; margin: 20px 0 0; border: 1px solid var(--x-line); background: var(--x-paper); font-size: 13px; line-height: 1.5; }
+#explorer .x-global > summary { cursor: pointer; font-family: var(--x-sans); font-size: 13px; color: var(--x-ink-2); }
+#explorer .x-global[open] > summary { margin-bottom: 8px; }
+#explorer .x-global .x-sec { margin: 0 0 8px; }
+#explorer .x-global a { color: var(--x-blue-ink); text-underline-offset: 3px; }
+
+/* The spec site styles every <details> as a callout. These rules undo that. */
+#explorer details { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; font-size: inherit; }
+#explorer .x-sec > summary, #explorer .x-global > summary { margin: 0; padding: 0; min-height: 0; border: 0; background: none; }
+#explorer details > summary::after { display: none; }
+#explorer .x-multi > summary::before, #explorer .x-global > summary::before { display: none; }
+#explorer .x-sec > summary::before { display: inline-block; position: static; height: auto; background: none; -webkit-mask: none; mask: none; }
+#explorer .x-global > summary { display: list-item; }

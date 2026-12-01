@@ -1,0 +1,85 @@
+# Example names for the format contributions (fmt-*.yaml, zarr.yaml).
+# Hosting values (collection_dir, data_dir, data_href, https_base, s3_base)
+# belong to examples-core.yaml. This file only reads them.
+#
+# Variables this file adds:
+#   item_data_href            the prefix of an item's data href, relative to
+#                             the item JSON (item, item_title, and item_file
+#                             come from examples-core.yaml unless a dataset
+#                             below names its own item)
+#   id_column, name_column    two columns, so table:columns reads like the data
+#   pmtiles_layer             the default-visible PMTiles layer
+#   table_name                the Parquet file name of a tabular collection
+#   partition_path            the part of partition:glob below the collection
+#   partition_glob_base       the listable base URL for partition:glob
+#   partition_glob            the whole glob
+#   s3_bucket                 the bucket named in the glob, for storage:schemes
+#                             (s3_endpoint comes from examples-core.yaml)
+#   source_*                  the upstream download a mirror links as `source`
+defaults:
+  item_data_href: "."
+  id_column: feature_id
+  id_column_description: Identifier of the feature, unique in the collection.
+  name_column: name
+  name_column_description: Name of the feature.
+  geometry_description: Feature geometry as WKB, EPSG:4326.
+  pmtiles_layer: "{collection}"
+  table_name: "{collection}"
+  partition_path: "*/*.parquet"
+  partition_glob_base: "{s3_base}"
+  partition_glob: "{partition_glob_base}/{collection_dir}/{partition_path}"
+  s3_bucket: example-bucket
+  source_href: "{producer_url}/downloads/{collection}.zip"
+  source_type: application/zip
+  source_title: Original download
+
+names:
+  # ---------------------------------------------------------------- vector
+  - when: {kind: vector, vector-layout: partitioned}
+    values:
+      geometry_description: Geometry as WKB, EPSG:4326.
+  - when: {partition-scheme: spatial-cell}
+    values:
+      partition_path: "h3_r3=*/*.parquet"
+  - when: {partition-scheme: named-region}
+    values:
+      partition_path: "*/*.parquet"
+  - when: {partition-scheme: other}
+    values:
+      partition_path: "year=*/*.parquet"
+
+  - when: {kind: vector, vector-layout: items}
+    values:
+      geometry_description: Geometry as WKB, EPSG:4326.
+
+  - when: {kind: raster}
+    values:
+      source_type: image/tiff; application=geotiff
+      source_title: Original GeoTIFF
+      source_href: "{producer_url}/downloads/{collection}.tif"
+  - when: {kind: tabular}
+    values:
+      source_type: text/csv
+
+  # ---------------------------------------------------------------- point cloud
+  - when: {kind: point-cloud}
+    values:
+      source_type: application/vnd.laszip
+
+  # ---------------------------------------------------------------- zarr
+  - when: {kind: zarr}
+    values:
+      source_type: application/x-netcdf
+
+  # ---------------------------------------------------------------- hosting reads
+  # A plain web server has no listable URL, so the glob falls back to https
+  # and breaks PORTO-FMT-064 (see fmt-partitioned.yaml).
+  - when: {host: https-server}
+    values:
+      partition_glob_base: "{https_base}"
+  # When the data sits apart from the metadata, or the host resolves only
+  # absolute hrefs, an item's data href cannot be relative to the item JSON.
+  # This matches partition-item-href-absolute in core-items.yaml.
+  - when: {any: [host: [source-coop, pages-plus-bucket], source-format: native]}
+    values:
+      item_data_href: "{data_href}/{item}"

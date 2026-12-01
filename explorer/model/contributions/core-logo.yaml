@@ -1,0 +1,19 @@
+# core.md: Catalog Logo.
+
+contributions:
+  - id: catalog-logo
+    title: A logo as an icon link, stored under _assets/
+    when:
+      logo: yes
+    files:
+      - path: _assets/
+        note: beside the root catalog.json
+      - path: _assets/logo.png
+        note: rel icon · image/png
+    stac:
+      catalog:
+        links:
+          - rel: icon
+            href: ./_assets/logo.png
+            type: image/png
+            title: "{catalog_title} logo"

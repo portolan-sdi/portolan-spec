@@ -1,0 +1,136 @@
+# Other forms of the same data: a partitioned analysis table (issue #278),
+# a non-cloud-native alternate, and geometry split from attributes.
+#
+# `analysis-partitioned` models issue #278 as the current spec reads.
+
+x-hex-columns: &hex-columns
+  - name: "{id_column}"
+    type: string
+    description: "{id_column_description} Repeated on every cell the feature covers."
+  - name: "{name_column}"
+    type: string
+    description: "{name_column_description}"
+  - name: h8
+    type: string
+    description: H3 cell at resolution 8 (about 0.74 km²), the native resolution. One row per feature and cell.
+  - name: h0
+    type: string
+    description: Resolution-0 parent of h8, the partition key. A join key, not a unit of area.
+
+contributions:
+  # ---------------------------------------------------------------- #278
+  - id: analysis-partitioned
+    title: "A partitioned H3 hex table beside the GeoParquet (#278)"
+    when: {kind: vector, serializations: analysis-partitioned}
+    files:
+      - path: "{data_dir}/hex/"
+        note: H3 hex table · hive-partitioned by h0
+      - path: "{data_dir}/hex/h0=<cell>/data_0.parquet"
+        note: Parquet · one resolution-0 cell
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/table/v1.2.0/schema.json
+        assets:
+          hex:
+            href: "{data_href}/hex/h0=*/data_0.parquet"
+            type: application/vnd.apache.parquet
+            title: "{collection_title}, H3 hex table (resolution 8)"
+            description: >-
+              One row per feature and H3 cell, for equi-joins on cell ID.
+              Hive-partitioned by the resolution-0 cell h0. Attribute values
+              repeat on every cell a feature covers, so deduplicate by
+              {id_column} before summing.
+            roles: [data]
+            table:columns: *hex-columns
+    breaks:
+      - PORTO-FMT-065
+      - PORTO-CORE-028
+  - id: vector-legacy-alternate
+    title: A GeoPackage copy of the GeoParquet
+    when: {kind: vector, vector-layout: one, serializations: legacy-alternate}
+    files:
+      - path: "{data_dir}/{collection}.gpkg"
+        note: GeoPackage · alternate, not cloud-native
+    stac:
+      collection:
+        assets:
+          data-gpkg:
+            href: "{data_href}/{collection}.gpkg"
+            type: application/geopackage+sqlite3
+            title: "{collection_title} (GeoPackage)"
+            description: The same features as GeoPackage, for desktop GIS. The GeoParquet asset is the primary.
+            roles: [data]
+            file:size: 31457280
+            file:checksum: "1220a9c2e5f8b1d4a7c0e3f6b9d2a5c8e1f4b7d0a3c6e9f2b5d8a1c4e7f0b3d6a9c2"
+
+  - id: raster-legacy-alternate
+    title: A JPEG 2000 copy of the COG
+    when: {kind: raster, raster-layout: one, serializations: legacy-alternate}
+    files:
+      - path: "{data_dir}/{collection}.jp2"
+        note: JPEG 2000 · alternate, not cloud-native
+    stac:
+      collection:
+        assets:
+          data-jp2:
+            href: "{data_href}/{collection}.jp2"
+            type: image/jp2
+            title: "{collection_title} (JPEG 2000)"
+            description: The same image as JPEG 2000. The COG asset is the primary.
+            roles: [data]
+            file:size: 83886080
+            file:checksum: "1220b0d3f6a9c2e5b8d1f4a7c0e3b6d9f2a5c8e1b4d7f0a3c6e9b2d5f8a1c4e7b0d3"
+
+  - id: raster-scenes-legacy-alternate
+    title: A JPEG 2000 copy of each scene
+    when: {kind: raster, raster-layout: scenes, serializations: legacy-alternate}
+    files:
+      - path: "{data_dir}/{item}/{item}.jp2"
+        note: JPEG 2000 · alternate, not cloud-native
+    stac:
+      item:
+        assets:
+          data-jp2:
+            href: "{item_data_href}/{item}.jp2"
+            type: image/jp2
+            title: "{item_title} (JPEG 2000)"
+            roles: [data]
+            file:size: 62914560
+            file:checksum: "1220c4e7a0d3f6b9c2e5a8d1f4b7c0e3a6d9f2c5b8e1a4d7c0f3b6e9a2d5c8f1b4e7"
+
+  # ---------------------------------------------------------------- split attributes
+  - id: vector-split-attributes
+    title: Geometry and attributes in two Parquet files, joined on a key
+    when: {kind: vector, vector-layout: one, serializations: split-attributes}
+    files:
+      - path: "{data_dir}/{collection}-attributes.parquet"
+        note: Parquet, no geometry · attributes
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/table/v1.2.0/schema.json
+        assets:
+          data:
+            table:columns:
+              - name: "{id_column}"
+                type: string
+                description: "{id_column_description} The join key."
+              - name: geometry
+                type: binary
+                description: "{geometry_description}"
+          attributes:
+            href: "{data_href}/{collection}-attributes.parquet"
+            type: application/vnd.apache.parquet
+            title: "{collection_title}, attributes (Parquet)"
+            description: Attributes with no geometry. Join to the data asset on {id_column}.
+            roles: [data]
+            file:size: 5242880
+            file:checksum: "1220d5f8b1e4a7c0d3f6b9e2a5c8d1f4b7e0a3c6d9f2b5e8a1c4d7f0b3e6a9c2d5f8"
+            table:columns:
+              - name: "{id_column}"
+                type: string
+                description: "{id_column_description} The join key."
+              - name: "{name_column}"
+                type: string
+                description: "{name_column_description}"

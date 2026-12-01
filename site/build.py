@@ -418,6 +418,55 @@ def requirements_page(
     return "\n".join(pages), locations
 
 
+EXPLORER_SUFFIXES = {".js", ".mjs", ".css", ".yaml", ".yml"}
+
+EXPLORER_PAGE = """---
+title: Interactive explorer
+hide:
+  - toc
+---
+
+# Interactive explorer {#explorer-page}
+
+Answer the questions on the left to see how your Portolan catalog would be
+structured. Mouse over the example catalog to see how your answers and the
+spec produce each file.
+
+<div id="explorer" data-model="model/index.yaml" data-requirements="requirements.yaml" data-spec-text="spec/{name}.txt" data-spec-pages="../" data-mode="site"></div>
+<link rel="stylesheet" href="app/explorer.css">
+<script type="module" src="app/main.js"></script>
+"""
+
+
+def explorer_page(tree: Path, docs: Path) -> bool:
+    # Old tags have no explorer, so they get no page and no navigation entry.
+    # The files come from the ref's own archive, so each version of the site
+    # carries the explorer that matches its requirements.
+    source = tree / "explorer"
+    if not source.is_dir():
+        return False
+    target = docs / "explorer"
+    for name in ["app", "model", "cases"]:
+        for path in sorted((source / name).rglob("*")):
+            # Markdown here would become a page of its own.
+            if not path.is_file() or not (
+                path.suffix in EXPLORER_SUFFIXES or path.name.endswith(".LICENSE")
+            ):
+                continue
+            copy = target / path.relative_to(source)
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, copy)
+    manifest = tree / "specs/portolan/requirements.yaml"
+    shutil.copyfile(manifest, target / "requirements.yaml")
+    # The page finds the section of each requirement in the spec text. The
+    # copies end in .txt so that the site does not render them as pages.
+    (target / "spec").mkdir()
+    for file in yaml.safe_load(manifest.read_text())["files"]:
+        shutil.copyfile(tree / file, target / "spec" / (Path(file).stem + ".txt"))
+    (target / "index.md").write_text(EXPLORER_PAGE)
+    return True
+
+
 def draft_title(version: str, latest: str | None) -> str:
     package_key = semver_key("v" + version)
     if package_key is None:
@@ -482,7 +531,10 @@ def page_heading(text: str) -> str | None:
 
 
 def navigation(
-    mapping: dict[str, str], label: str, headings: dict[str, str] | None = None
+    mapping: dict[str, str],
+    label: str,
+    headings: dict[str, str] | None = None,
+    explorer: bool = False,
 ) -> list:
     # Each group is a collapsible item in the sidebar. The normative text
     # comes first, so a reader meets core.md and formats.md before the rest.
@@ -509,6 +561,9 @@ def navigation(
             ]
         },
     ]
+    if explorer:
+        # A first-level entry beside the groups, directly after the spec text.
+        nav.append({"Interactive explorer": "explorer/index.md"})
     for title, prefix in [
         ("Best practices", "specs/best-practices/"),
         ("Incubating", "specs/incubating/"),
@@ -876,6 +931,8 @@ def build(ref: str, label: str, out: Path, latest: str | None, font_dir: Path) -
                 page.write_text(
                     draft_banner(package_version, latest) + page.read_text()
                 )
+        # The explorer page is a tool, not spec text, so it gets no draft notice.
+        explorer = explorer_page(tree, docs)
         shutil.copytree(SITE / "assets", docs / "assets")
         shutil.copytree(SITE / "overrides", workspace / "overrides")
         downloads = docs / "downloads"
@@ -908,6 +965,7 @@ def build(ref: str, label: str, out: Path, latest: str | None, font_dir: Path) -
                     for target in mapping.values()
                     if (heading := page_heading((docs / target).read_text()))
                 },
+                explorer,
             ),
         }
         # Zensical 0.1.1 config.py and zensical_ui/templates/base.html support this provider.

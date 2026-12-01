@@ -27,3 +27,7 @@ Files between `ops-sync` markers are synced from [portolan-ops](https://github.c
 
 One canonical home per fact. If a value like a color, URL, or policy line exists in portolan-ops, link to it rather than copying it.
 <!-- ops-sync:end -->
+
+## This repository
+
+A pull request that adds or changes a requirement must set its `applies_to` in `specs/portolan/requirements.yaml`. Read [explorer/AGENTS.md](explorer/AGENTS.md#rule-links) first.

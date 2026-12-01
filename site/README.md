@@ -37,6 +37,13 @@ LYCHEE_ROOT_DIR="$site_output" ../portolan-ops/scripts/lychee.sh \
   --offline --index-files index.html "$site_output"
 ```
 
+The build copies `explorer/` (the app, model, and cases),
+`specs/portolan/requirements.yaml`, and the spec files that the manifest lists
+(as `.txt`) from the ref into `explorer/` in the site. It adds an Interactive
+explorer page as a first-level entry in the navigation, after the
+Specification group. Tags before the explorer
+existed build without that page.
+
 Each build exports its ref with `git archive` and changes temporary copies.
 Links outside the document set point to that ref on GitHub. Images use raw
 URLs. Released schema links retain their explicit version. Requirements show

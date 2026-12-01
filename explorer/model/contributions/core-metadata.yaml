@@ -1,0 +1,41 @@
+# core.md: Conformance and Versioning, Human-Readable Titles, Bounding
+# Boxes and Spatial Extent, Metadata. The codebook follows the Assets roles.
+# The ISO 19115 asset itself is in fmt-general.yaml (PORTO-FMT-003); this
+# file cites the core role rule for it.
+
+contributions:
+
+  - id: collection-extent
+    title: A WGS84 extent on the collection
+    stac:
+      collection:
+        extent:
+          spatial:
+            bbox:
+              - "{bbox}"
+          temporal:
+            interval:
+              - ["{interval_start}", "{interval_end}"]
+  - id: dataset-version
+    title: Dataset versions use the version extension
+    when: {extras: versioned}
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/version/v1.2.0/schema.json
+        version: "2024"
+  - id: coded-variables
+    title: Machine-readable metadata for coded variables
+    when: {extras: coded-variables}
+    files:
+      - path: "{collection_dir}/codebook.json"
+        note: codebook · metadata role
+    stac:
+      collection:
+        assets:
+          codebook:
+            href: ./codebook.json
+            type: application/json
+            roles: [metadata]
+            title: Codebook
+            description: Codes, labels, and categories for each coded column.

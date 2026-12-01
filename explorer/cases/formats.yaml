@@ -1,0 +1,233 @@
+# Presets and fixtures for formats.md and the incubating Zarr profile.
+# Each option of kind, vector-layout, partition-scheme, raster-layout,
+# raster-type, overview, drawable, and serializations appears in at least
+# one case. Issue #278 (analysis-partitioned) has its own file, 278.yaml.
+
+cases:
+  # ---------------------------------------------------------------- vector
+  - id: vector-small-drawable
+    title: A small GeoParquet drawn from source
+    answers: {kind: vector, vector-layout: one, drawable: "yes"}
+    expect:
+      files:
+        present: [<collection>/<collection>.parquet]
+        absent: [<collection>/<collection>.pmtiles]
+
+  - id: vector-pmtiles
+    title: A GeoParquet with a PMTiles derivative and a MapLibre style
+    answers: {kind: vector, vector-layout: one, drawable: "no"}
+    expect:
+      files:
+        present:
+          - <collection>/<collection>.parquet
+          - <collection>/<collection>.pmtiles
+          - <collection>/styles/default.json
+  - id: vector-items
+    title: Several distinct vector files as items
+    answers: {kind: vector, vector-layout: items, drawable: "no"}
+    expect:
+      files:
+        present:
+          - <collection>/<item>/<item>.parquet
+          - <collection>/<collection>.pmtiles
+
+  - id: vector-mirror-convert-file
+    title: A mirror that converts a downloadable Shapefile
+    answers:
+      kind: vector
+      vector-layout: one
+      drawable: "yes"
+      origin: mirror
+      source-format: convert-file
+  - id: vector-mirror-native
+    title: A mirror that points at upstream GeoParquet
+    answers:
+      kind: vector
+      vector-layout: one
+      drawable: "yes"
+      origin: mirror
+      source-format: native
+  - id: vector-iso-metadata
+    title: A vector collection with an existing ISO 19115 record
+    answers: {kind: vector, vector-layout: one, drawable: "yes", extras: [iso-metadata]}
+    expect:
+      files:
+        present: [<collection>/<collection>-iso19115.xml]
+  - id: vector-legacy-alternate
+    title: A GeoParquet with a GeoPackage alternate
+    answers: {kind: vector, vector-layout: one, drawable: "yes", serializations: [legacy-alternate]}
+    expect:
+      files:
+        present: [<collection>/<collection>.gpkg]
+  - id: vector-split-attributes
+    title: Geometry and attributes in separate files
+    answers: {kind: vector, vector-layout: one, drawable: "no", serializations: [split-attributes]}
+    expect:
+      files:
+        present: [<collection>/<collection>-attributes.parquet]
+
+  # ---------------------------------------------------------------- partitioned
+  - id: partitioned-spatial-cell
+    title: Partitioned by H3 cell, on Amazon S3
+    answers: {kind: vector, vector-layout: partitioned, partition-scheme: spatial-cell, drawable: "yes", host: s3}
+    expect:
+      files:
+        present:
+          - <collection>/h3_r3=<cell>/part-0.parquet
+          - <collection>/h3_r3=<cell>/part-0.parquet
+
+  - id: partitioned-named-region
+    title: Partitioned by named region
+    answers: {kind: vector, vector-layout: partitioned, partition-scheme: named-region, drawable: "yes", host: s3}
+    expect:
+      files:
+        present: [<collection>/<region>/part-0.parquet]
+
+  - id: partitioned-other-key
+    title: Partitioned by year
+    answers: {kind: vector, vector-layout: partitioned, partition-scheme: other, drawable: "yes", host: s3}
+    expect:
+      files:
+        present: [<collection>/year=<year>/part-0.parquet]
+
+  - id: partitioned-pmtiles
+    title: Partitioned GeoParquet with a PMTiles derivative
+    answers: {kind: vector, vector-layout: partitioned, partition-scheme: named-region, drawable: "no", host: s3}
+    expect:
+      files:
+        present:
+          - <collection>/<collection>.pmtiles
+          - <collection>/styles/default.json
+  - id: partitioned-https-server
+    title: Partitioned data on a plain web server
+    answers: {kind: vector, vector-layout: partitioned, partition-scheme: named-region, drawable: "yes", host: https-server}
+    expect:
+      breaks:
+        - PORTO-FMT-064
+        - PORTO-FMT-075
+      # The profile schema rejects an https partition:glob.
+      schema: invalid
+
+  - id: partitioned-s3-compatible
+    title: Partitioned data on Cloudflare R2
+    answers: {kind: vector, vector-layout: partitioned, partition-scheme: spatial-cell, drawable: "yes", host: s3-compatible}
+    expect:
+  # ---------------------------------------------------------------- raster
+  - id: raster-continuous-drawable
+    title: One elevation COG, drawn from source
+    answers: {kind: raster, raster-layout: one, raster-type: continuous, drawable: "yes"}
+    expect:
+      files:
+        present: [<collection>/<collection>.tif]
+        absent: [<collection>/<collection>-visual.tif]
+
+  - id: raster-continuous-visual
+    title: One elevation COG with a display copy
+    answers: {kind: raster, raster-layout: one, raster-type: continuous, drawable: "no"}
+    expect:
+      files:
+        present: [<collection>/<collection>-visual.tif]
+
+  - id: raster-classified
+    title: One land cover COG with a class list
+    answers: {kind: raster, raster-layout: one, raster-type: classified, drawable: "yes"}
+    expect:
+      files:
+        present: [<collection>/<collection>.tif]
+
+  - id: raster-imagery
+    title: One orthoimage COG
+    answers: {kind: raster, raster-layout: one, raster-type: imagery, drawable: "yes", serializations: [legacy-alternate]}
+    expect:
+      files:
+        present:
+          - <collection>/<collection>.tif
+          - <collection>/<collection>.jp2
+
+  - id: raster-scenes
+    title: Imagery scenes with an item mirror
+    answers: {kind: raster, raster-layout: scenes, raster-type: imagery, overview: "no", drawable: "yes"}
+    expect:
+      files:
+        present:
+          - <collection>/items.parquet
+          - <collection>/<item>/<item>.tif
+        absent: [<collection>/overview.tif]
+
+  - id: raster-scenes-classified
+    title: Land cover tiles with the class list on item_assets
+    answers: {kind: raster, raster-layout: scenes, raster-type: classified, overview: "no", drawable: "yes"}
+  - id: raster-scenes-overview
+    title: Scenes with one overview COG
+    answers: {kind: raster, raster-layout: scenes, raster-type: imagery, overview: one-period, drawable: "no"}
+    expect:
+      files:
+        present: [<collection>/overview.tif]
+
+  - id: raster-scenes-overview-periods
+    title: Scenes from two years, an overview for each
+    answers: {kind: raster, raster-layout: scenes, raster-type: imagery, overview: several-periods, drawable: "no"}
+    expect:
+      files:
+        present:
+          - <collection>/overview-2022.tif
+          - <collection>/overview-2019.tif
+  - id: raster-scenes-no-visual
+    title: Elevation tiles that are not display-ready, with no overview
+    answers: {kind: raster, raster-layout: scenes, raster-type: continuous, overview: "no", drawable: "no"}
+    expect: {}
+
+  # ---------------------------------------------------------------- tabular
+  - id: tabular
+    title: A Parquet table with no geometry
+    answers: {kind: tabular}
+    expect:
+      files:
+        present: [<collection>/<collection>.parquet]
+
+  - id: tabular-csv-alternate
+    title: A Parquet table with its CSV kept as an alternate
+    answers: {kind: tabular, serializations: [legacy-alternate, split-attributes]}
+    expect:
+      files:
+        present: [<collection>/<collection>.csv]
+
+  # ---------------------------------------------------------------- point cloud, zarr
+  - id: point-cloud
+    title: A LiDAR point cloud as COPC
+    answers: {kind: point-cloud}
+    expect:
+      files:
+        present: [<collection>/<collection>.copc.laz]
+
+  - id: zarr
+    title: A Zarr data cube with a two-level pyramid (incubating)
+    answers: {kind: zarr}
+    expect:
+      files:
+        present:
+          - <collection>/<collection>.zarr/zarr.json
+          - <collection>/<collection>.zarr/1/zarr.json
+  - id: 278-current
+    title: "Issue #278: GeoParquet, PMTiles, and an H3 hex table"
+    answers:
+      kind: vector
+      vector-layout: one
+      drawable: "no"
+      origin: official
+      serializations: [analysis-partitioned]
+      host: s3
+    expect:
+      files:
+        present:
+          - <collection>/hex/
+          - <collection>/hex/h0=<cell>/data_0.parquet
+          - <collection>/hex/h0=<cell>/data_0.parquet
+          - <collection>/<collection>.parquet
+          - <collection>/<collection>.pmtiles
+      breaks:
+        - PORTO-FMT-065
+        - PORTO-CORE-028
+      # The profile schema rejects a glob in the href of a data asset.
+      schema: invalid
+

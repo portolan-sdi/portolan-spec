@@ -16,6 +16,15 @@
 # of the current version. The validator checks it and reports a failure as a
 # warning at most. The changelog census does not count it.
 #
+# applies_to lists what the requirement applies to, and it is the last key of
+# the entry. The spec explorer shows the requirement on each target. A target
+# is a key in a STAC document ("collection:/assets/*/alternate"), a whole
+# document ("collection:"), a file or folder ("file:AGENTS.md"), the storage
+# location ("server"), or a validator, a client, or a tool ("reader"). A
+# "reader" rule gives the publisher no duty.
+# Use [] when no target fits. explorer/AGENTS.md describes the targets, and
+# `pnpm targets` in explorer/ lists them.
+#
 # Run `uv run specs/tools/check_requirements.py` after editing the spec or this
 # file; it fails when a quote no longer anchors or a keyword occurrence is
 # not covered by a requirement or exclusion.
@@ -34,6 +43,9 @@ requirements:
     quote: >-
       It MUST be a valid STAC catalog following STAC 1.1.0, with a root
       `catalog.json` always required, even for a single collection.
+    applies_to:
+      - "catalog:"
+      - "file:catalog.json"
 
   - id: PORTO-CORE-002
     severity: MUST
@@ -42,6 +54,9 @@ requirements:
     quote: >-
       catalogs and collections are internal nodes, items are leaves, and
       assets (data files) MUST sit at the collection or item level.
+    applies_to:
+      - "collection:/assets"
+      - "item:/assets"
 
   - id: PORTO-CORE-003
     severity: MAY
@@ -49,6 +64,8 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       Catalogs organize only and MAY nest into sub-catalogs;
+    applies_to:
+      - "catalog:/links/[rel=child]"
 
   - id: PORTO-CORE-004
     severity: MUST
@@ -57,6 +74,8 @@ requirements:
     quote: >-
       collections MUST be one level deep, containing only items or assets,
       never nested collections.
+    applies_to:
+      - "collection:"
 
   - id: PORTO-CORE-005
     severity: MUST
@@ -66,6 +85,11 @@ requirements:
       Every catalog and sub-catalog MUST contain a `catalog.json`, an
       `AGENTS.md`, and a `README.md`; every collection MUST contain a
       `collection.json`, an `AGENTS.md`, and a `README.md`.
+    applies_to:
+      - "file:AGENTS.md"
+      - "file:README.md"
+      - "file:catalog.json"
+      - "file:collection.json"
 
   - id: PORTO-CORE-006
     severity: MUST
@@ -75,6 +99,9 @@ requirements:
       Every catalog and collection MUST declare the versioned Portolan schema
       URI (e.g. `https://schemas.portolan-sdi.org/portolan/v0.4.0/schema.json`)
       in its `stac_extensions` array.
+    applies_to:
+      - "catalog:/stac_extensions"
+      - "collection:/stac_extensions"
 
   - id: PORTO-CORE-007
     severity: MUST
@@ -83,6 +110,10 @@ requirements:
     quote: >-
       The specification version MUST NOT be conflated with the dataset
       version.
+    applies_to:
+      - "catalog:/stac_extensions"
+      - "collection:/stac_extensions"
+      - "collection:/version"
 
   - id: PORTO-CORE-008
     severity: MUST
@@ -91,6 +122,9 @@ requirements:
     quote: >-
       Dataset versioning, where used, MUST use the STAC [version
       extension](https://github.com/stac-extensions/version).
+    applies_to:
+      - "collection:/stac_extensions"
+      - "collection:/version"
 
   - id: PORTO-CORE-009
     severity: SHOULD
@@ -99,6 +133,9 @@ requirements:
     quote: >-
       All objects within a catalog SHOULD declare the same Portolan schema
       URI.
+    applies_to:
+      - "catalog:/stac_extensions"
+      - "collection:/stac_extensions"
 
   - id: PORTO-CORE-010
     severity: MUST
@@ -108,6 +145,8 @@ requirements:
       A validator MUST flag any catalog or collection whose declared URI
       differs from the root catalog's; such a mismatch is a warning, not an
       error, and a mixed-version catalog remains valid.
+    applies_to:
+      - "reader"
 
   - id: PORTO-CORE-089
     severity: MAY
@@ -116,6 +155,8 @@ requirements:
     quote: >-
       A validator MAY apply the requirements of the newest version it
       supports, whatever version an object declares.
+    applies_to:
+      - "reader"
 
   - id: PORTO-CORE-011
     severity: MUST
@@ -124,6 +165,8 @@ requirements:
     quote: >-
       The metadata passes MUST be executable without reading asset data; the
       data pass MAY be run independently.
+    applies_to:
+      - "reader"
 
   - id: PORTO-CORE-012
     severity: MAY
@@ -132,6 +175,7 @@ requirements:
     quote: >-
       `versions.json` is a tooling artifact and is NOT REQUIRED in a
       catalog.
+    applies_to: []
 
   - id: PORTO-CORE-013
     severity: MUST
@@ -140,6 +184,9 @@ requirements:
     quote: >-
       The canonical entrypoint is a STAC `catalog.json` in the catalog root,
       which MUST be valid.
+    applies_to:
+      - "catalog:"
+      - "file:catalog.json"
 
   - id: PORTO-CORE-014
     severity: MUST
@@ -148,6 +195,9 @@ requirements:
     quote: >-
       Catalogs MAY use nested sub-catalogs for organization but MUST NOT use
       nested collections.
+    applies_to:
+      - "catalog:/links/[rel=child]"
+      - "collection:"
 
   - id: PORTO-CORE-015
     severity: MUST
@@ -156,6 +206,9 @@ requirements:
     quote: >-
       A collection directory MUST contain a `collection.json` and holds one
       subdirectory per item.
+    applies_to:
+      - "file:*/"
+      - "file:collection.json"
 
   - id: PORTO-CORE-016
     severity: SHOULD
@@ -164,6 +217,8 @@ requirements:
     quote: >-
       Collection IDs SHOULD contain only lowercase letters, numbers, hyphens,
       and underscores, start with a letter, and be unique within the catalog.
+    applies_to:
+      - "collection:/id"
 
   # A collection with only a thumbnail asset passed validation before this
   # rule; a client could find the collection and no data file (#202).
@@ -173,6 +228,10 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       A collection MUST refer to its primary data.
+    applies_to:
+      - "collection:/assets/[roles=data]"
+      - "collection:/partition:glob"
+      - "item:/assets/[roles=data]"
 
   - id: PORTO-CORE-083
     severity: MUST
@@ -181,6 +240,8 @@ requirements:
     quote: >-
       Where items do exist, each one MUST carry at least one asset with the
       `data` role.
+    applies_to:
+      - "item:/assets/[roles=data]"
 
   - id: PORTO-CORE-017
     severity: MUST
@@ -190,6 +251,8 @@ requirements:
       When a collection holds a single data file (e.g. one GeoParquet file),
       that data MUST be represented as a collection-level asset — no item
       directory or item JSON is needed (see [Vector](formats.md#vector)).
+    applies_to:
+      - "collection:/assets/[roles=data]"
 
   - id: PORTO-CORE-071
     severity: MUST
@@ -199,6 +262,10 @@ requirements:
       A collection holding multiple raster scenes MUST model each scene as an
       item carrying its COG as an item-level asset; scene COGs MUST NOT be
       listed as collection-level assets.
+    applies_to:
+      - "collection:/assets/[roles=data]"
+      - "collection:/links/[rel=item]"
+      - "item:/assets/[roles=data]"
 
   - id: PORTO-CORE-072
     severity: MUST
@@ -208,6 +275,8 @@ requirements:
       A collection holding a single COG follows the single-file rule above: it
       MUST expose that COG as a collection-level asset with no item directory
       (see [Raster](formats.md#raster)).
+    applies_to:
+      - "collection:/assets/[roles=data]"
 
   - id: PORTO-CORE-018
     severity: MUST
@@ -215,6 +284,8 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       A collection MUST NOT contain a child collection.
+    applies_to:
+      - "collection:"
 
   - id: PORTO-CORE-078
     severity: SHOULD
@@ -224,6 +295,9 @@ requirements:
       A catalog or collection with twenty or more children SHOULD organize
       them into subcatalogs, thematic or otherwise, so users can browse the
       data.
+    applies_to:
+      - "catalog:/links/[rel=child]"
+      - "collection:/links/[rel=item]"
 
   - id: PORTO-CORE-019
     severity: MUST
@@ -234,6 +308,8 @@ requirements:
       `bbox` (or null geometry for non-spatial data), a `datetime` or a
       `start_datetime`/`end_datetime` interval, its assets, and the structural
       links defined under [Links](#links).
+    applies_to:
+      - "item:"
 
   - id: PORTO-CORE-020
     severity: MUST
@@ -242,6 +318,8 @@ requirements:
     quote: >-
       Item-level detail that other extensions already cover — file, raster,
       vector — MUST use those extensions rather than being re-specified here.
+    applies_to:
+      - "item:/stac_extensions"
 
   - id: PORTO-CORE-021
     severity: MAY
@@ -252,6 +330,8 @@ requirements:
       this is not required — see [Partitioned
       Collections](formats.md#partitioned-collections) for when it is
       worthwhile.
+    applies_to:
+      - "item:"
 
   - id: PORTO-CORE-022
     severity: MUST
@@ -259,6 +339,9 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       Every asset MUST have an `href`. The `href` MAY be relative or absolute.
+    applies_to:
+      - "collection:/assets/*/href"
+      - "item:/assets/*/href"
 
   - id: PORTO-CORE-023
     severity: SHOULD
@@ -267,6 +350,9 @@ requirements:
     quote: >-
       Because browsers can't open `s3://` URLs or other bucket URLs,
       publishers SHOULD use `https` for an absolute `href`.
+    applies_to:
+      - "collection:/assets/*/href"
+      - "item:/assets/*/href"
 
   - id: PORTO-CORE-087
     severity: MUST
@@ -276,6 +362,9 @@ requirements:
       If an absolute `href` uses another scheme, publishers MUST also add an
       HTTPS URL for the same data to the asset’s
       [`alternate`](https://github.com/stac-extensions/alternate-assets) field.
+    applies_to:
+      - "collection:/assets/*/alternate"
+      - "item:/assets/*/alternate"
 
   - id: PORTO-CORE-024
     severity: SHOULD
@@ -285,6 +374,9 @@ requirements:
       If the `href` is an `https` URL or a relative path, and the same data
       also has an `s3://` or other bucket URL, publishers SHOULD add that URL
       to `alternate` too.
+    applies_to:
+      - "collection:/assets/*/alternate"
+      - "item:/assets/*/alternate"
 
   - id: PORTO-CORE-025
     severity: MUST
@@ -292,6 +384,11 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       Every asset MUST also have a `type` and at least one role.
+    applies_to:
+      - "collection:/assets/*/roles"
+      - "collection:/assets/*/type"
+      - "item:/assets/*/roles"
+      - "item:/assets/*/type"
 
   - id: PORTO-CORE-088
     severity: SHOULD
@@ -299,6 +396,11 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       Every asset SHOULD have a `title` and a `description`.
+    applies_to:
+      - "collection:/assets/*/description"
+      - "collection:/assets/*/title"
+      - "item:/assets/*/description"
+      - "item:/assets/*/title"
 
   - id: PORTO-CORE-026
     severity: MUST
@@ -313,6 +415,9 @@ requirements:
       | PMTiles | `application/vnd.pmtiles` |
       | COPC | `application/vnd.laszip+copc` |
       | Thumbnail | `image/png`, `image/jpeg`, or `image/webp` |
+    applies_to:
+      - "collection:/assets/*/type"
+      - "item:/assets/*/type"
 
   - id: PORTO-CORE-027
     severity: MUST
@@ -324,6 +429,9 @@ requirements:
       COG, or Parquet; `visual` for the PMTiles rendering derivative;
       `thumbnail` for the preview image; `metadata` for sidecar metadata,
       with `iso-19115` used specifically for an ISO 19115 file.
+    applies_to:
+      - "collection:/assets/*/roles"
+      - "item:/assets/*/roles"
 
   - id: PORTO-CORE-085
     severity: MUST
@@ -333,6 +441,11 @@ requirements:
       If an asset's `href` points to the STAC object that contains it, the
       publisher MUST omit `file:size` and `file:checksum` from that asset's
       metadata.
+    applies_to:
+      - "collection:/assets/*/file:checksum"
+      - "collection:/assets/*/file:size"
+      - "item:/assets/*/file:checksum"
+      - "item:/assets/*/file:size"
 
   - id: PORTO-CORE-028
     severity: SHOULD
@@ -341,6 +454,11 @@ requirements:
     quote: >-
       Other assets SHOULD include `file:size` and `file:checksum` from the [file
       extension](https://github.com/stac-extensions/file).
+    applies_to:
+      - "collection:/assets/*/file:checksum"
+      - "collection:/assets/*/file:size"
+      - "item:/assets/*/file:checksum"
+      - "item:/assets/*/file:size"
 
   - id: PORTO-CORE-029
     severity: MUST
@@ -348,6 +466,9 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       A `file:checksum` MUST use multihash encoding, not a raw sha256 string.
+    applies_to:
+      - "collection:/assets/*/file:checksum"
+      - "item:/assets/*/file:checksum"
 
   - id: PORTO-CORE-030
     severity: MUST
@@ -356,6 +477,11 @@ requirements:
     quote: >-
       Any `file:size` and `file:checksum` an asset carries MUST match the bytes
       its `href` resolves to.
+    applies_to:
+      - "collection:/assets/*/file:checksum"
+      - "collection:/assets/*/file:size"
+      - "item:/assets/*/file:checksum"
+      - "item:/assets/*/file:size"
 
   - id: PORTO-CORE-031
     severity: MAY
@@ -365,6 +491,9 @@ requirements:
       A non-cloud-native representation MAY be included as an alternate asset
       as long as an equivalent cloud-native primary asset exists (e.g. a
       GeoJSON alongside the required GeoParquet).
+    applies_to:
+      - "collection:/assets/*"
+      - "item:/assets/*"
 
   - id: PORTO-CORE-032
     severity: MUST
@@ -376,6 +505,15 @@ requirements:
       `root` and `parent` links (except the root catalog, which has no
       parent) and a `child` or `item` link for every object it contains; an
       item MUST include `root`, `parent`, and `collection` links.
+    applies_to:
+      - "catalog:/links/[rel=child]"
+      - "catalog:/links/[rel=root]"
+      - "collection:/links/[rel=item]"
+      - "collection:/links/[rel=parent]"
+      - "collection:/links/[rel=root]"
+      - "item:/links/[rel=collection]"
+      - "item:/links/[rel=parent]"
+      - "item:/links/[rel=root]"
 
   - id: PORTO-CORE-033
     severity: MUST
@@ -384,6 +522,15 @@ requirements:
     quote: >-
       Every structural link MUST carry a `type` of `application/json` (or
       `application/geo+json` for links to items).
+    applies_to:
+      - "catalog:/links/[rel=child]/type"
+      - "catalog:/links/[rel=root]/type"
+      - "collection:/links/[rel=item]/type"
+      - "collection:/links/[rel=parent]/type"
+      - "collection:/links/[rel=root]/type"
+      - "item:/links/[rel=collection]/type"
+      - "item:/links/[rel=parent]/type"
+      - "item:/links/[rel=root]/type"
 
   # PORTO-CORE-034 (all structural links MUST be relative, and objects MUST NOT
   # include a self link) is retired. Portolan takes no position on relative
@@ -396,6 +543,8 @@ requirements:
     quote: >-
       A catalog served over the internet from a single fixed URL SHOULD carry
       an absolute `self` link on its root catalog.
+    applies_to:
+      - "catalog:/links/[rel=self]/href"
 
   - id: PORTO-CORE-035
     severity: MUST
@@ -403,6 +552,10 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       Every link in a catalog MUST resolve.
+    applies_to:
+      - "catalog:/links/*/href"
+      - "collection:/links/*/href"
+      - "item:/links/*/href"
 
   - id: PORTO-CORE-036
     severity: MUST
@@ -415,6 +568,8 @@ requirements:
       rather than merely checking that the `href` is present or well-formed.
       A link that fails to resolve, or resolves to the wrong object, is a
       conformance failure.
+    applies_to:
+      - "reader"
 
   - id: PORTO-CORE-079
     severity: MAY
@@ -425,6 +580,8 @@ requirements:
       catalog links to each translated root with an `alternate` link, as
       defined by the STAC
       [Language](https://github.com/stac-extensions/language) extension.
+    applies_to:
+      - "catalog:/links/[rel=alternate]"
 
   - id: PORTO-CORE-080
     severity: MUST
@@ -442,6 +599,13 @@ requirements:
       A validator MUST treat a translated root as the start of a separate
       language tree. It MUST NOT report missing containment links or duplicate
       IDs between language trees.
+    applies_to:
+      - "catalog:/id"
+      - "catalog:/links/[rel=child]"
+      - "catalog:/links/[rel=root]"
+      - "collection:/id"
+      - "item:/id"
+      - "reader"
 
   - id: PORTO-CORE-037
     severity: MUST
@@ -450,6 +614,11 @@ requirements:
     quote: >-
       every `catalog.json` and `collection.json` MUST have a non-empty
       `title` and `description`;
+    applies_to:
+      - "catalog:/description"
+      - "catalog:/title"
+      - "collection:/description"
+      - "collection:/title"
 
   - id: PORTO-CORE-038
     severity: MUST
@@ -458,6 +627,11 @@ requirements:
     quote: >-
       titles MUST be human-readable, so a raw slug (`snake_case`) or a
       technical namespace prefix (`ns:LayerName`) is not acceptable;
+    applies_to:
+      - "catalog:/links/[rel=child]/title"
+      - "catalog:/title"
+      - "collection:/links/[rel=item]/title"
+      - "collection:/title"
 
   - id: PORTO-CORE-039
     severity: MUST
@@ -465,6 +639,9 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       and every `child` and `item` link MUST include a `title`.
+    applies_to:
+      - "catalog:/links/[rel=child]/title"
+      - "collection:/links/[rel=item]/title"
 
   - id: PORTO-CORE-040
     severity: MUST
@@ -474,6 +651,8 @@ requirements:
       A validator checks readability heuristically; it MUST flag a title that
       fails the check, and because heuristics misfire, the finding is a
       warning, not an error.
+    applies_to:
+      - "reader"
 
   - id: PORTO-CORE-041
     severity: MUST
@@ -487,6 +666,9 @@ requirements:
       -180 to 180, latitude -90 to 90) with south ≤ north; and - in a 3D
       bbox, order the vertical axis with minimum elevation ≤ maximum
       elevation.
+    applies_to:
+      - "collection:/extent/spatial/bbox"
+      - "item:/bbox"
 
   - id: PORTO-CORE-042
     severity: SHOULD
@@ -495,6 +677,10 @@ requirements:
     quote: >-
       Items SHOULD carry an explicit `datetime` (or a `start_datetime` /
       `end_datetime` interval) describing when the data applies.
+    applies_to:
+      - "item:/properties/datetime"
+      - "item:/properties/end_datetime"
+      - "item:/properties/start_datetime"
 
   - id: PORTO-CORE-043
     severity: MUST
@@ -505,6 +691,8 @@ requirements:
       byte-range requests for that file, return `206 Partial Content` for successful
       range requests, and advertise `Accept-Ranges: bytes`. The server MUST also
       return an accurate `Content-Length` for `HEAD` requests for that file.
+    applies_to:
+      - "server"
 
   - id: PORTO-CORE-044
     severity: MUST
@@ -513,6 +701,8 @@ requirements:
     quote: >-
       A server that hosts any metadata or asset files MUST support HTTP/1.1 or
       later. HTTP/2 or HTTP/3 is RECOMMENDED.
+    applies_to:
+      - "server"
 
   - id: PORTO-CORE-086
     severity: MUST
@@ -522,6 +712,8 @@ requirements:
       To let browsers read files directly, servers MUST allow cross-origin `GET` and
       `HEAD` requests for all metadata and asset files. Use
       `Access-Control-Allow-Origin: *` or an equivalent policy that permits reads.
+    applies_to:
+      - "server"
 
   - id: PORTO-CORE-045
     severity: MUST
@@ -533,6 +725,8 @@ requirements:
       `If-Unmodified-Since` through `Access-Control-Allow-Headers`.
       - Expose `Content-Range`, `Accept-Ranges`, and `ETag` through
       `Access-Control-Expose-Headers`.
+    applies_to:
+      - "server"
 
   # Numbered after the last core requirement because it was added to the Data
   # Storage section once the section's scope was stated; kept here in document
@@ -545,6 +739,8 @@ requirements:
       A validator MUST probe the servers that host the publisher's metadata and asset
       files. It MUST NOT require third-party servers to meet these requirements for
       upstream copies.
+    applies_to:
+      - "reader"
 
   - id: PORTO-CORE-046
     severity: MUST
@@ -553,6 +749,8 @@ requirements:
     quote: >-
       Every collection MUST identify the parties responsible for its data
       through the STAC `providers` field.
+    applies_to:
+      - "collection:/providers"
 
   - id: PORTO-CORE-047
     severity: MUST
@@ -562,6 +760,9 @@ requirements:
       The list MUST include at least one provider with the `producer` role,
       the organization that originally captured or created the data, and
       exactly one provider with the `host` role, listed as the last element.
+    applies_to:
+      - "collection:/providers/[roles=host]"
+      - "collection:/providers/[roles=producer]"
 
   - id: PORTO-CORE-048
     severity: SHOULD
@@ -570,6 +771,9 @@ requirements:
     quote: >-
       Providers with the `processor` and `licensor` roles SHOULD be included
       where they apply.
+    applies_to:
+      - "collection:/providers/[roles=licensor]"
+      - "collection:/providers/[roles=processor]"
 
   - id: PORTO-CORE-049
     severity: MAY
@@ -578,6 +782,8 @@ requirements:
     quote: >-
       A single organization MAY hold multiple roles; a self-published dataset
       will typically list one provider as both producer and host.
+    applies_to:
+      - "collection:/providers/*/roles"
 
   - id: PORTO-CORE-050
     severity: MAY
@@ -586,6 +792,8 @@ requirements:
     quote: >-
       Catalogs MAY also declare providers, but the collection-level
       declaration is authoritative.
+    applies_to:
+      - "collection:/providers"
 
   - id: PORTO-CORE-051
     severity: MUST
@@ -595,6 +803,8 @@ requirements:
       The host provider MUST include contact information: a `url` pointing to
       a page where the maintainer can be reached, or an `email` field with a
       maintainer address.
+    applies_to:
+      - "collection:/providers/[roles=host]"
 
   - id: PORTO-CORE-052
     severity: MAY
@@ -605,6 +815,8 @@ requirements:
       [contacts](https://github.com/stac-extensions/contacts) extension for
       richer contact information, but doing so does not replace the
       url-or-email requirement on the host provider.
+    applies_to:
+      - "collection:/stac_extensions"
 
   - id: PORTO-CORE-053
     severity: MUST
@@ -613,6 +825,8 @@ requirements:
     quote: >-
       A mirror MUST include at least one `via` link to the original source's
       HTML page, with `type` set to `text/html`.
+    applies_to:
+      - "collection:/links/[rel=via]"
 
   - id: PORTO-CORE-084
     severity: MAY
@@ -621,6 +835,8 @@ requirements:
     quote: >-
       Additional `via` links MAY reference upstream services that supply the
       data, with `type` set to the media type returned by each service.
+    applies_to:
+      - "collection:/links/[rel=via]"
 
   - id: PORTO-CORE-054
     severity: MUST
@@ -629,6 +845,8 @@ requirements:
     quote: >-
       If the original source publishes a STAC catalog, the mirror MUST also
       include a `canonical` link to that catalog.
+    applies_to:
+      - "collection:/links/[rel=canonical]"
 
   - id: PORTO-CORE-055
     severity: MAY
@@ -637,6 +855,8 @@ requirements:
     quote: >-
       A validator MAY report a missing `canonical` link as informational,
       but never as a failure.
+    applies_to:
+      - "reader"
 
   - id: PORTO-CORE-056
     severity: MAY
@@ -645,6 +865,9 @@ requirements:
     quote: >-
       The `via` and `canonical` links MAY both be present and point to
       different targets, such as a human-readable page and a STAC root.
+    applies_to:
+      - "collection:/links/[rel=canonical]"
+      - "collection:/links/[rel=via]"
 
   - id: PORTO-CORE-057
     severity: MUST
@@ -655,6 +878,8 @@ requirements:
       on every catalog and collection it checks. Use the sync time in RFC
       3339 format. Set the value even if the source has not changed. Leave
       `updated` unchanged on catalogs and collections outside that sync.
+    applies_to:
+      - "reader"
 
   - id: PORTO-CORE-058
     severity: MUST
@@ -662,6 +887,8 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       Every collection MUST declare a `license` in its `collection.json`.
+    applies_to:
+      - "collection:/license"
 
   - id: PORTO-CORE-059
     severity: MUST
@@ -672,6 +899,9 @@ requirements:
       `Apache-2.0`), or the STAC value `other` when no SPDX identifier fits,
       in which case the collection MUST include a license link
       (`rel: license`) pointing to the license text.
+    applies_to:
+      - "collection:/license"
+      - "collection:/links/[rel=license]"
 
   - id: PORTO-CORE-060
     severity: MUST
@@ -679,6 +909,8 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       The deprecated STAC 1.1 value `proprietary` MUST NOT be used.
+    applies_to:
+      - "collection:/license"
 
   - id: PORTO-CORE-061
     severity: MUST
@@ -688,6 +920,10 @@ requirements:
       Every catalog and collection MUST include an `AGENTS.md` in Markdown,
       referenced in the STAC `links` array (`rel: "agents"`,
       `type: text/markdown`).
+    applies_to:
+      - "catalog:/links/[rel=agents]"
+      - "collection:/links/[rel=agents]"
+      - "file:AGENTS.md"
 
   - id: PORTO-CORE-062
     severity: MUST
@@ -697,6 +933,10 @@ requirements:
       Every catalog and collection MUST have a `README.md` in Markdown,
       referenced in the STAC `links` array (`rel: "describedby"`,
       `type: text/markdown`).
+    applies_to:
+      - "catalog:/links/[rel=describedby]"
+      - "collection:/links/[rel=describedby]"
+      - "file:README.md"
 
   - id: PORTO-CORE-063
     severity: MUST
@@ -705,6 +945,8 @@ requirements:
     quote: >-
       The `README.md` MUST contain at minimum a title, description, license,
       and data provenance.
+    applies_to:
+      - "file:README.md"
 
   - id: PORTO-CORE-074
     severity: MAY
@@ -713,6 +955,10 @@ requirements:
     quote: >-
       A catalog, collection, or item MAY include a logo link with `rel:
       "icon"`.
+    applies_to:
+      - "catalog:/links/[rel=icon]"
+      - "collection:/links/[rel=icon]"
+      - "item:/links/[rel=icon]"
 
   - id: PORTO-CORE-075
     severity: MUST
@@ -722,6 +968,10 @@ requirements:
       An `icon` link MUST declare a `type`, and that type MUST be one of
       `image/apng`, `image/avif`, `image/gif`, `image/jpeg`, `image/png`,
       `image/svg+xml`, or `image/webp`.
+    applies_to:
+      - "catalog:/links/[rel=icon]/type"
+      - "collection:/links/[rel=icon]/type"
+      - "item:/links/[rel=icon]/type"
 
   - id: PORTO-CORE-076
     severity: SHOULD
@@ -729,6 +979,10 @@ requirements:
     file: specs/portolan/core.md
     quote: >-
       An `icon` link SHOULD carry a `title`.
+    applies_to:
+      - "catalog:/links/[rel=icon]/title"
+      - "collection:/links/[rel=icon]/title"
+      - "item:/links/[rel=icon]/title"
 
   - id: PORTO-CORE-077
     severity: SHOULD
@@ -737,6 +991,10 @@ requirements:
     quote: >-
       The `href` SHOULD be relative, which keeps the catalog portable for the
       reason [Links](#links) gives.
+    applies_to:
+      - "catalog:/links/[rel=icon]/href"
+      - "collection:/links/[rel=icon]/href"
+      - "item:/links/[rel=icon]/href"
 
   - id: PORTO-CORE-064
     severity: SHOULD
@@ -748,6 +1006,9 @@ requirements:
       categorical variables or complex classification schemes, and SHOULD
       include column descriptions, which will likely become a requirement as
       tooling matures.
+    applies_to:
+      - "collection:/assets/[roles=metadata]"
+      - "collection:/table:columns/*/description"
 
   - id: PORTO-CORE-065
     severity: MUST
@@ -764,6 +1025,10 @@ requirements:
       cloud-native product optimized for rendering, published as a
       collection-level asset with `roles: ["visual"]`; PMTiles is the
       recommended vector format today.
+    applies_to:
+      - "collection:/assets/[roles=data]"
+      - "collection:/assets/[roles=visual]"
+      - "item:/assets/[roles=data]"
 
   - id: PORTO-CORE-066
     severity: MAY
@@ -774,6 +1039,8 @@ requirements:
       not decidable from metadata, so a validator cannot enforce this
       requirement directly; it MAY advise, as informational, when a large
       vector collection lacks a `visual` derivative.
+    applies_to:
+      - "reader"
 
   - id: PORTO-CORE-067
     severity: MUST
@@ -785,6 +1052,9 @@ requirements:
       to the render path, except where the render path is self-rendering (a
       display-ready COG or a small GeoParquet drawn directly), which needs no
       separate style file.
+    applies_to:
+      - "collection:/assets/[roles=style]"
+      - "collection:/assets/[roles=thumbnail]"
 
   - id: PORTO-CORE-068
     severity: MUST
@@ -794,6 +1064,8 @@ requirements:
       When a collection provides a render path it MUST provide at least one
       style telling clients how to draw it, in a format appropriate to that
       render path.
+    applies_to:
+      - "collection:/assets/[roles=style]"
 
   - id: PORTO-CORE-069
     severity: MUST
@@ -803,6 +1075,8 @@ requirements:
       Style files are STAC assets: each style MUST be registered as a
       collection-level asset carrying the `style` role, alongside the data and
       thumbnail.
+    applies_to:
+      - "collection:/assets/[roles=style]"
 
   - id: PORTO-CORE-070
     severity: MUST
@@ -811,6 +1085,8 @@ requirements:
     quote: >-
       when a collection provides more than one style, exactly one style asset
       MUST carry both `style` and `default` in its `roles`.
+    applies_to:
+      - "collection:/assets/[roles=style]/roles"
 
   # ------------------------------------------------------------- formats.md
   - id: PORTO-FMT-001
@@ -823,6 +1099,9 @@ requirements:
       requirements on specific ones: in general GeoParquet and PMTiles for
       vector, COG for raster, COPC for point clouds, and Parquet for
       non-spatial data.
+    applies_to:
+      - "collection:/assets/[roles=data]/type"
+      - "item:/assets/[roles=data]/type"
 
   - id: PORTO-FMT-002
     severity: SHOULD
@@ -831,6 +1110,8 @@ requirements:
     quote: >-
       A mirror SHOULD also include the original data as an asset when it is
       directly downloadable (not just an API).
+    applies_to:
+      - "collection:/assets/[roles=source]"
 
   - id: PORTO-FMT-003
     severity: SHOULD
@@ -841,6 +1122,9 @@ requirements:
       example an existing ISO 19115 file referenced as an asset with the
       `metadata` role — though new catalogs need not pre-produce them, since
       tooling should make translation easy.
+    applies_to:
+      - "collection:/assets/*"
+      - "item:/assets/*"
 
   # Numbered after the last format requirement because it was added once the
   # document's scope was stated; kept here in document order, where the
@@ -853,6 +1137,8 @@ requirements:
       A validator MUST apply the format requirements in this document to the
       catalog's own cloud-native assets and MUST NOT fail an asset for its
       format because it carries the `source` role.
+    applies_to:
+      - "reader"
 
   - id: PORTO-FMT-065
     severity: MUST
@@ -860,6 +1146,9 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       Its `href` MUST NOT contain `*` or `[`. It MAY include a query string.
+    applies_to:
+      - "collection:/assets/[roles=data]/href"
+      - "item:/assets/[roles=data]/href"
 
   - id: PORTO-FMT-004
     severity: MUST
@@ -870,6 +1159,8 @@ requirements:
       [GeoParquet 2.0](https://geoparquet.org/releases/v2.0.0/), or Parquet with native
       [`GEOMETRY` or `GEOGRAPHY`](https://github.com/apache/parquet-format/blob/master/Geospatial.md)
       logical types.
+    applies_to:
+      - "file:*.parquet"
 
   - id: PORTO-FMT-005
     severity: SHOULD
@@ -877,6 +1168,8 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       Files SHOULD be compressed to stay small, with `zstd` RECOMMENDED.
+    applies_to:
+      - "file:*.parquet"
 
   - id: PORTO-FMT-080
     severity: SHOULD
@@ -884,6 +1177,8 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       Publishers SHOULD use GeoParquet 2.0 when their tools can write it.
+    applies_to:
+      - "file:*.parquet"
 
   # Before this change, the best-practices guide was part of PORTO-FMT-004.
   - id: PORTO-FMT-082
@@ -894,6 +1189,8 @@ requirements:
       Publishers SHOULD follow the [Best Practices for Distributing
       GeoParquet](https://guide.cloudnativegeo.org/geoparquet/) so readers can query
       the data without a server.
+    applies_to:
+      - "file:*.parquet"
 
   - id: PORTO-FMT-081
     severity: SHOULD
@@ -903,6 +1200,8 @@ requirements:
       A file without a `geo` key SHOULD give the CRS of each geometry
       column as inline PROJJSON or a `projjson:<key>` reference in the native `crs`
       field.
+    applies_to:
+      - "file:*.parquet"
 
   - id: PORTO-FMT-006
     severity: MUST
@@ -911,6 +1210,8 @@ requirements:
     quote: >-
       Rows MUST follow a spatial order that places nearby features near each other in
       the file.
+    applies_to:
+      - "file:*.parquet"
 
   # PORTO-FMT-044 (no failure on a threshold out of reach) is retired. The
   # spatial-order thresholds moved to specs/incubating/spatial-order.md (#188).
@@ -926,6 +1227,8 @@ requirements:
       `bbox` column without statistics does not qualify); or - for GeoParquet
       2.x / Parquet `GEOMETRY` or `GEOGRAPHY`, native `GeospatialStatistics`
       per geometry column chunk.
+    applies_to:
+      - "file:*.parquet"
 
   - id: PORTO-FMT-008
     severity: SHOULD
@@ -935,6 +1238,8 @@ requirements:
       For GeoParquet 2.x, a covering column remains RECOMMENDED even where native
       statistics exist, since it adds page-level min/max stats that enable
       finer-grained pruning.
+    applies_to:
+      - "file:*.parquet"
 
   - id: PORTO-FMT-009
     severity: MUST
@@ -942,6 +1247,8 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       Row groups MUST hold no more than 150,000 rows.
+    applies_to:
+      - "file:*.parquet"
 
   - id: PORTO-FMT-010
     severity: SHOULD
@@ -950,6 +1257,8 @@ requirements:
     quote: >-
       A PMTiles file SHOULD be provided as the visualization derivative,
       web-map-optimized and range-request friendly.
+    applies_to:
+      - "file:*.pmtiles"
 
   - id: PORTO-FMT-011
     severity: MUST
@@ -962,6 +1271,11 @@ requirements:
       extension (v1.3.0): type `application/vnd.pmtiles`, a `pmtiles:layers`
       array of default-visible layers, with the extension's v1.3.0 schema
       declared in `stac_extensions`.
+    applies_to:
+      - "collection:/links/[rel=pmtiles]"
+      - "collection:/links/[rel=pmtiles]/pmtiles:layers"
+      - "collection:/links/[rel=pmtiles]/type"
+      - "collection:/stac_extensions"
 
   - id: PORTO-FMT-012
     severity: MUST
@@ -970,6 +1284,8 @@ requirements:
     quote: >-
       The `pmtiles:layers` array MUST be non-empty; an empty list leaves a
       client with nothing to display.
+    applies_to:
+      - "collection:/links/[rel=pmtiles]/pmtiles:layers"
 
   - id: PORTO-FMT-013
     severity: MAY
@@ -979,6 +1295,8 @@ requirements:
       when a provider intends the PMTiles file as a genuine distribution
       format of the data, it MAY additionally be registered as a
       collection-level asset, and the link and the asset then coexist.
+    applies_to:
+      - "collection:/assets/[roles=visual]"
 
   - id: PORTO-FMT-062
     severity: MUST
@@ -989,6 +1307,10 @@ requirements:
       `visual` role. - The asset belongs to a collection that references the
       GeoParquet data used to create the PMTiles file. Use an asset with the
       `data` role or `partition:glob` for the GeoParquet reference.
+    applies_to:
+      - "collection:/assets/[roles=data]"
+      - "collection:/assets/[roles=visual]/roles"
+      - "collection:/partition:glob"
 
   - id: PORTO-FMT-014
     severity: MUST
@@ -999,6 +1321,8 @@ requirements:
       visualization style as a standalone STAC asset with the `["style"]`
       role, registered per [Visualization
       Styles](core.md#visualization-styles).
+    applies_to:
+      - "collection:/assets/[roles=style]"
 
   - id: PORTO-FMT-015
     severity: MUST
@@ -1009,6 +1333,9 @@ requirements:
       spec v8) in a `styles/` subdirectory, with media type
       `application/vnd.mapbox.style+json`, a complete, self-contained JSON
       loadable directly by MapLibre GL JS.
+    applies_to:
+      - "collection:/assets/[roles=style]/type"
+      - "file:styles/*.json"
 
   - id: PORTO-FMT-016
     severity: MAY
@@ -1016,6 +1343,8 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       Large files MAY be partitioned.
+    applies_to:
+      - "file:*.parquet"
 
   - id: PORTO-FMT-017
     severity: MUST
@@ -1025,6 +1354,11 @@ requirements:
       Partitioning MUST follow the [partition
       extension](https://github.com/portolan-sdi/stac-partition-extension)
       v1.0.0.
+    applies_to:
+      - "collection:/partition:glob"
+      - "collection:/partition:keys"
+      - "collection:/partition:scheme"
+      - "collection:/stac_extensions"
 
   - id: PORTO-FMT-018
     severity: MUST
@@ -1034,6 +1368,8 @@ requirements:
       For spatial schemes (`kdtree`, `h3`, `s2`, `quadkey`, or `a5`), each
       file's path MUST show the area it covers, so that readers can skip files
       without opening them.
+    applies_to:
+      - "file:*=*/"
 
   # PORTO-FMT-020 (bucket-native schemes such as s3:// and gs:// MAY be used
   # for partition:glob) is retired. PORTO-FMT-064 now requires an absolute
@@ -1047,6 +1383,8 @@ requirements:
       Because clients can't list files from a relative path or an `http://`
       or `https://` URL, `partition:glob` MUST be an absolute URL with a
       scheme that supports listing.
+    applies_to:
+      - "collection:/partition:glob"
 
   - id: PORTO-FMT-075
     severity: SHOULD
@@ -1055,6 +1393,8 @@ requirements:
     quote: >-
       Publishers SHOULD use `s3://`, `gs://`, or `az://`, which DuckDB, GDAL,
       and fsspec all support.
+    applies_to:
+      - "collection:/partition:glob"
 
   - id: PORTO-FMT-019
     severity: SHOULD
@@ -1063,6 +1403,8 @@ requirements:
     quote: >-
       Publishers SHOULD also put the glob URL in the collection's
       `description`.
+    applies_to:
+      - "collection:/description"
 
   - id: PORTO-FMT-066
     severity: SHOULD
@@ -1072,6 +1414,8 @@ requirements:
       For other S3-compatible services, such as Cloudflare R2 or MinIO,
       publishers SHOULD add a `storage:schemes` entry from the [STAC Storage
       Extension](https://github.com/stac-extensions/storage) v2.0.0.
+    applies_to:
+      - "collection:/storage:schemes"
 
   - id: PORTO-FMT-021
     severity: MUST
@@ -1080,6 +1424,8 @@ requirements:
     quote: >-
       Every partition file MUST have the same Parquet schema, with the same
       columns, names, and types.
+    applies_to:
+      - "file:*.parquet"
 
   - id: PORTO-FMT-022
     severity: SHOULD
@@ -1090,6 +1436,8 @@ requirements:
       users, such as one file per country. For schemes whose partitions mean
       nothing to users (such as hilbert, s2, or h3), or for hundreds of
       partitions, publishers SHOULD NOT create items.
+    applies_to:
+      - "item:"
 
   - id: PORTO-FMT-023
     severity: MUST
@@ -1098,6 +1446,8 @@ requirements:
     quote: >-
       Raster data MUST be provided as Cloud Optimized GeoTIFF (COG) for
       efficient range-request access without full download.
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-024
     severity: MUST
@@ -1108,6 +1458,8 @@ requirements:
       GeoTIFF requirements
       class](https://docs.ogc.org/is/21-026/21-026.html#optimized_geotiff-requirements-class)
       (`/req/optimized_geotiff`), which adds three requirements:
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-025
     severity: MUST
@@ -1120,6 +1472,8 @@ requirements:
       own overview. Base COG validators, including `rio cogeo validate`,
       treat missing overviews as a warning rather than a failure. Portolan
       raises this to a requirement.
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-026
     severity: MUST
@@ -1127,6 +1481,8 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       COGs MUST include pixel statistics for rendering.
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-027
     severity: MUST
@@ -1135,6 +1491,8 @@ requirements:
     quote: >-
       For each band, the file MUST include an embedded minimum, maximum,
       mean, and standard deviation.
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-028
     severity: MUST
@@ -1142,6 +1500,8 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       Publishers MUST embed these statistics in the COG file.
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-029
     severity: MUST
@@ -1150,6 +1510,8 @@ requirements:
     quote: >-
       Publishers MUST write the statistics at creation time, in the file's
       leading header block.
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-063
     severity: MUST
@@ -1158,6 +1520,8 @@ requirements:
     quote: >-
       Embedded statistics MUST describe the full-resolution pixels stored in
       each band.
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-030
     severity: MUST
@@ -1165,6 +1529,8 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       | Minimum, maximum, mean, standard deviation | **MUST** |
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-031
     severity: SHOULD
@@ -1172,6 +1538,8 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       | Valid percent | SHOULD (MUST when the band has a nodata value) |
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-032
     severity: MUST
@@ -1180,6 +1548,8 @@ requirements:
     quote: >-
       | Approximate flag (`STATISTICS_APPROXIMATE = YES`) | MUST when
       estimated |
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-049
     severity: SHOULD
@@ -1192,6 +1562,11 @@ requirements:
       A classified raster SHOULD describe these classes with
       `classification:classes` from the STAC [classification
       extension](https://github.com/stac-extensions/classification).
+    applies_to:
+      - "collection:/assets/[roles=data]/classification:classes"
+      - "item:/assets/[roles=data]/classification:classes"
+      - "collection:/assets/[roles=data]/bands/*/classification:classes"
+      - "item:/assets/[roles=data]/bands/*/classification:classes"
 
   - id: PORTO-FMT-050
     severity: MUST
@@ -1201,6 +1576,13 @@ requirements:
       For single-band rasters, the list of classes MUST accompany the data
       asset. For multi-band rasters, it MUST accompany the band it describes, in
       the STAC 1.1 `bands` array of the data asset.
+    applies_to:
+      - "collection:/assets/[roles=data]/bands/*"
+      - "collection:/assets/[roles=data]/classification:classes"
+      - "item:/assets/[roles=data]/bands/*"
+      - "item:/assets/[roles=data]/classification:classes"
+      - "collection:/assets/[roles=data]/bands/*/classification:classes"
+      - "item:/assets/[roles=data]/bands/*/classification:classes"
 
   - id: PORTO-FMT-051
     severity: SHOULD
@@ -1210,6 +1592,9 @@ requirements:
       A collection that models scenes as items SHOULD also put the list of
       classes in the same place on its `item_assets` definition, so that clients
       can render legends without needing to open the item itself.
+    applies_to:
+      - "collection:/item_assets/[roles=data]/classification:classes"
+      - "collection:/item_assets/[roles=data]/bands/*/classification:classes"
 
   # The classification extension defines `value`, `name`, and the format of
   # `color_hint`. Portolan does not repeat those rules. PORTO-FMT-053 is not
@@ -1222,6 +1607,13 @@ requirements:
       In addition to the `value`, `name`, and optional `color_hint` defined by
       the STAC classification extension, publishers MUST also include a
       human-readable `title` for every class.
+    applies_to:
+      - "collection:/assets/[roles=data]/classification:classes/*/title"
+      - "collection:/item_assets/[roles=data]/classification:classes/*/title"
+      - "item:/assets/[roles=data]/classification:classes/*/title"
+      - "collection:/assets/[roles=data]/bands/*/classification:classes/*/title"
+      - "collection:/item_assets/[roles=data]/bands/*/classification:classes/*/title"
+      - "item:/assets/[roles=data]/bands/*/classification:classes/*/title"
 
   - id: PORTO-FMT-054
     severity: SHOULD
@@ -1231,6 +1623,13 @@ requirements:
       When a classified band has a color table, the `color_hint` for each class
       SHOULD correspond to the red, green, and blue components of the color
       table entry for that class value.
+    applies_to:
+      - "collection:/assets/[roles=data]/classification:classes/*/color_hint"
+      - "collection:/item_assets/[roles=data]/classification:classes/*/color_hint"
+      - "item:/assets/[roles=data]/classification:classes/*/color_hint"
+      - "collection:/assets/[roles=data]/bands/*/classification:classes/*/color_hint"
+      - "collection:/item_assets/[roles=data]/bands/*/classification:classes/*/color_hint"
+      - "item:/assets/[roles=data]/bands/*/classification:classes/*/color_hint"
 
   - id: PORTO-FMT-055
     severity: SHOULD
@@ -1239,6 +1638,8 @@ requirements:
     quote: >-
       Software that reads the catalog SHOULD draw the band based on the color
       table when the two differ.
+    applies_to:
+      - "reader"
 
   - id: PORTO-FMT-056
     severity: MAY
@@ -1247,6 +1648,8 @@ requirements:
     quote: >-
       Tools that generate the metadata MAY set a missing `color_hint` from the
       color table.
+    applies_to:
+      - "reader"
 
   - id: PORTO-FMT-057
     severity: MUST
@@ -1255,6 +1658,13 @@ requirements:
     quote: >-
       A class MUST be marked `nodata: true` if and only if its `value` equals
       the `nodata` value of the asset or band that has the list of classes.
+    applies_to:
+      - "collection:/assets/[roles=data]/classification:classes/*/nodata"
+      - "collection:/item_assets/[roles=data]/classification:classes/*/nodata"
+      - "item:/assets/[roles=data]/classification:classes/*/nodata"
+      - "collection:/assets/[roles=data]/bands/*/classification:classes/*/nodata"
+      - "collection:/item_assets/[roles=data]/bands/*/classification:classes/*/nodata"
+      - "item:/assets/[roles=data]/bands/*/classification:classes/*/nodata"
 
   # PORTO-FMT-060 is not in use. PORTO-FMT-057 states both directions.
   - id: PORTO-FMT-058
@@ -1264,6 +1674,8 @@ requirements:
     quote: >-
       Clients SHOULD render that class as transparent and SHOULD exclude it from
       the legend.
+    applies_to:
+      - "reader"
 
   - id: PORTO-FMT-059
     severity: SHOULD
@@ -1274,6 +1686,13 @@ requirements:
     quote: >-
       Continuous rasters, whose pixels are measurements such as elevation,
       SHOULD NOT include `classification:classes`.
+    applies_to:
+      - "collection:/assets/[roles=data]/classification:classes"
+      - "collection:/item_assets/[roles=data]/classification:classes"
+      - "item:/assets/[roles=data]/classification:classes"
+      - "collection:/assets/[roles=data]/bands/*/classification:classes"
+      - "collection:/item_assets/[roles=data]/bands/*/classification:classes"
+      - "item:/assets/[roles=data]/bands/*/classification:classes"
 
   - id: PORTO-FMT-033
     severity: MUST
@@ -1285,6 +1704,8 @@ requirements:
       A tabular collection MUST be distinguishable from a geospatial one so
       that validators and federation agents relax spatial requirements and
       route queries correctly.
+    applies_to:
+      - "file:*.parquet"
 
   - id: PORTO-FMT-034
     severity: MUST
@@ -1295,6 +1716,9 @@ requirements:
       (`application/vnd.apache.parquet`) exposed as a collection-level asset
       with role `["data"]`, following the single-file collection pattern — no
       item directory or item JSON.
+    applies_to:
+      - "collection:/assets/[roles=data]"
+      - "file:*.parquet"
 
   - id: PORTO-FMT-035
     severity: MAY
@@ -1305,6 +1729,8 @@ requirements:
       retained as an alternate asset under the
       [primary-vs-alternate](core.md#assets) rule, with the Parquet as the
       primary.
+    applies_to:
+      - "collection:/assets/*"
 
   - id: PORTO-FMT-036
     severity: MUST
@@ -1315,6 +1741,9 @@ requirements:
       by STAC. Use the bounds of the geographic area the table is about. The
       bounding box does not describe a geometry footprint. Validators MUST
       treat the bounding box as informational.
+    applies_to:
+      - "collection:/extent/spatial/bbox"
+      - "reader"
 
   - id: PORTO-FMT-037
     severity: SHOULD
@@ -1325,6 +1754,9 @@ requirements:
       a time dimension, and SHOULD document their columns with the STAC
       [table](https://github.com/stac-extensions/table) extension
       (`table:columns` with names, types, and descriptions).
+    applies_to:
+      - "collection:/extent/temporal"
+      - "collection:/table:columns"
 
   - id: PORTO-FMT-038
     severity: MUST
@@ -1335,6 +1767,8 @@ requirements:
       geometries joined to a demographics table), the metadata MUST document
       the join columns explicitly in the README and MUST include a working
       code example showing how to join them.
+    applies_to:
+      - "file:README.md"
 
   - id: PORTO-FMT-039
     severity: MUST
@@ -1343,6 +1777,8 @@ requirements:
     quote: >-
       Point cloud support is not yet implemented; when complete, data MUST be
       provided as Cloud-Optimized Point Cloud (COPC).
+    applies_to:
+      - "file:*.copc.laz"
 
   - id: PORTO-FMT-067
     severity: SHOULD
@@ -1352,6 +1788,8 @@ requirements:
       Collections of multiple rasters (i.e., two or more) that share the same
       bands and belong to the same time period, but together cover an area much
       larger than that of any individual item, SHOULD provide an overview COG.
+    applies_to:
+      - "collection:/assets/[roles=overview]"
 
   - id: PORTO-FMT-068
     severity: SHOULD
@@ -1359,6 +1797,8 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       The overview SHOULD be an 8-bit RGB image, with an optional alpha band.
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-069
     severity: SHOULD
@@ -1367,6 +1807,8 @@ requirements:
     quote: >-
       It SHOULD use a projection that suits web maps, such as Web Mercator
       (EPSG:3857).
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-070
     severity: SHOULD
@@ -1375,6 +1817,8 @@ requirements:
     quote: >-
       Collections with mosaics for several time periods SHOULD provide an
       overview for at least the most recent mosaic.
+    applies_to:
+      - "collection:/assets/[roles=overview]"
 
   - id: PORTO-FMT-071
     severity: MAY
@@ -1382,6 +1826,8 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       They MAY provide an overview for each of the other periods.
+    applies_to:
+      - "collection:/assets/[roles=overview]"
 
   - id: PORTO-FMT-072
     severity: SHOULD
@@ -1390,6 +1836,9 @@ requirements:
     quote: >-
       Each overview asset SHOULD have a `datetime`, or a `start_datetime` and
       `end_datetime`, so clients can match it to its items.
+    applies_to:
+      - "collection:/assets/[roles=overview]/end_datetime"
+      - "collection:/assets/[roles=overview]/start_datetime"
 
   - id: PORTO-FMT-073
     severity: SHOULD
@@ -1399,6 +1848,8 @@ requirements:
       For satellite and aerial imagery, publishers SHOULD declare nodata, or
       include an alpha band, in each scene, so that clients don't draw empty
       pixels as black.
+    applies_to:
+      - "file:*.tif"
 
   - id: PORTO-FMT-074
     severity: SHOULD
@@ -1407,6 +1858,8 @@ requirements:
     quote: >-
       Publishers SHOULD also use each scene's valid-data footprint as its item
       geometry.
+    applies_to:
+      - "item:/geometry"
 
   - id: PORTO-FMT-040
     severity: SHOULD
@@ -1416,6 +1869,8 @@ requirements:
       A raster collection that models scenes as items SHOULD also publish a
       [stac-geoparquet](https://github.com/stac-utils/stac-geoparquet) item
       mirror at `items.parquet` in the collection root.
+    applies_to:
+      - "file:items.parquet"
 
   - id: PORTO-FMT-041
     severity: MUST
@@ -1425,6 +1880,9 @@ requirements:
       A published item mirror MUST be registered as a collection-level asset
       carrying media type `application/vnd.apache.parquet` and the role
       `collection-mirror`
+    applies_to:
+      - "collection:/assets/[roles=collection-mirror]"
+      - "collection:/assets/[roles=collection-mirror]/type"
 
   - id: PORTO-FMT-042
     severity: MUST
@@ -1434,6 +1892,8 @@ requirements:
       An item mirror is a derived Parquet copy and MUST exactly reproduce the
       collection's items at publication time: one row per item, with every row
       containing that item's fields.
+    applies_to:
+      - "file:items.parquet"
 
   - id: PORTO-FMT-043
     severity: MUST
@@ -1444,6 +1904,8 @@ requirements:
       apply to vector datasets. Rows MUST be spatially ordered, the file MUST
       include per-row-group spatial statistics, and row groups MUST contain no
       more than 150,000 rows.
+    applies_to:
+      - "file:items.parquet"
 
   - id: PORTO-FMT-046
     severity: SHOULD
@@ -1454,6 +1916,8 @@ requirements:
       [table](https://github.com/stac-extensions/table) extension, carrying
       `table:columns` with names, types, and descriptions on the collection
       itself.
+    applies_to:
+      - "collection:/table:columns"
 
   - id: PORTO-FMT-047
     severity: SHOULD
@@ -1462,6 +1926,8 @@ requirements:
     quote: >-
       An item that carries a GeoParquet data asset, as when partition files
       are modeled as items, SHOULD carry the same field in its `properties`.
+    applies_to:
+      - "item:/properties/table:columns"
 
   - id: PORTO-FMT-048
     severity: MAY
@@ -1470,6 +1936,8 @@ requirements:
     quote: >-
       A collection whose data assets describe differing schemas MAY declare
       `table:columns` per asset instead.
+    applies_to:
+      - "collection:/assets/*/table:columns"
 
   - id: PORTO-FMT-077
     severity: SHOULD
@@ -1477,6 +1945,10 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       Every entry in `table:columns` SHOULD include a `description`.
+    applies_to:
+      - "collection:/assets/*/table:columns/*/description"
+      - "collection:/table:columns/*/description"
+      - "item:/properties/table:columns/*/description"
 
   - id: PORTO-FMT-078
     severity: SHOULD
@@ -1485,6 +1957,8 @@ requirements:
     quote: >-
       When the dataset is a mirror and no descriptions are available for the
       columns, this SHOULD be noted in the collection's `README.md`.
+    applies_to:
+      - "file:README.md"
 
   - id: PORTO-FMT-079
     severity: SHOULD
@@ -1492,6 +1966,10 @@ requirements:
     file: specs/portolan/formats.md
     quote: >-
       Publishers SHOULD NOT include placeholder descriptions.
+    applies_to:
+      - "collection:/assets/*/table:columns/*/description"
+      - "collection:/table:columns/*/description"
+      - "item:/properties/table:columns/*/description"
 
   # ------------------------------------------------ incubating/zarr.md
   - id: PORTO-ZARR-001
@@ -1501,6 +1979,9 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       A store MUST be Zarr v3.
+    applies_to:
+      - "file:*.zarr/"
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-002
     severity: MUST
@@ -1510,6 +1991,8 @@ requirements:
     quote: >-
       It MUST declare these conventions in `zarr_conventions` and conform to
       them:
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-003
     severity: MUST
@@ -1519,6 +2002,8 @@ requirements:
     quote: >-
       The store MUST be served over `https`, with an
       `Access-Control-Allow-Origin` header that permits cross-origin reads.
+    applies_to:
+      - "server"
 
   - id: PORTO-ZARR-004
     severity: MUST
@@ -1530,6 +2015,9 @@ requirements:
       organization](https://github.com/radiantearth/stac-best-practices/blob/main/best-practices-zarr.md#asset-organization)
       rules of the STAC Zarr Best Practices, with media type
       `application/vnd.zarr; version=3`.
+    applies_to:
+      - "collection:/assets/[roles=data]"
+      - "collection:/assets/[roles=data]/type"
 
   - id: PORTO-ZARR-005
     severity: MAY
@@ -1538,6 +2026,9 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       An `s3://` href MAY be given beside the `https` one.
+    applies_to:
+      - "collection:/assets/[roles=data]/alternate"
+      - "item:/assets/[roles=data]/alternate"
 
   - id: PORTO-ZARR-006
     severity: MUST
@@ -1547,6 +2038,8 @@ requirements:
     quote: >-
       Every renderable array MUST have an affine
       [`spatial:transform`](https://github.com/zarr-conventions/spatial#spatialtransform).
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-007
     severity: MUST
@@ -1556,6 +2049,8 @@ requirements:
     quote: >-
       The spatial axes MUST be the last two dimensions of every renderable
       array, Y before X.
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-008
     severity: MUST
@@ -1564,6 +2059,8 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       Arrays MUST be stored row-major (C order).
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-009
     severity: SHOULD
@@ -1572,6 +2069,8 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       The store SHOULD carry `proj:code`.
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-010
     severity: SHOULD
@@ -1580,6 +2079,8 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       A store without `proj:code` SHOULD carry `proj:projjson`.
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-011
     severity: MUST
@@ -1589,6 +2090,8 @@ requirements:
     quote: >-
       A store whose finest level needs more than 4 chunks to cover its full
       extent MUST provide a multiscale pyramid.
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-012
     severity: MUST
@@ -1597,6 +2100,8 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       The coarsest level MUST fit in 4 chunks or fewer.
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-013
     severity: MUST
@@ -1605,6 +2110,8 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       Each `layout` entry MUST carry `spatial:transform` and `spatial:shape`
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-014
     severity: SHOULD
@@ -1613,6 +2120,8 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       Levels SHOULD step by a factor of 2.
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-015
     severity: MUST
@@ -1622,6 +2131,8 @@ requirements:
     quote: >-
       An append to a pyramided store MUST target the level-0 group, not the
       store root.
+    applies_to:
+      - "reader"
 
   - id: PORTO-ZARR-016
     severity: MUST
@@ -1631,6 +2142,10 @@ requirements:
     quote: >-
       A store with more than one data variable MUST declare
       `cube:variables`
+    applies_to:
+      - "collection:/cube:variables"
+      - "collection:/assets/[roles=data]"
+      - "file:*.zarr/"
 
   - id: PORTO-ZARR-017
     severity: MUST
@@ -1639,6 +2154,9 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       Every renderable array MUST carry at least one of:
+    applies_to:
+      - "collection:/assets/[roles=data]/bands/*/statistics/maximum"
+      - "collection:/assets/[roles=data]/bands/*/statistics/minimum"
 
   - id: PORTO-ZARR-018
     severity: SHOULD
@@ -1647,6 +2165,9 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       A renderable array SHOULD declare `nodata` on its `bands` entry.
+    applies_to:
+      - "collection:/assets/[roles=data]/bands/*/nodata"
+      - "item:/assets/[roles=data]/bands/*/nodata"
 
   - id: PORTO-ZARR-019
     severity: SHOULD
@@ -1655,6 +2176,8 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       A store with partial coverage SHOULD carry an alpha band instead.
+    applies_to:
+      - "file:*.zarr/"
 
   - id: PORTO-ZARR-020
     severity: MUST
@@ -1664,6 +2187,8 @@ requirements:
     quote: >-
       A store MUST NOT require a client to read more than 8 samples for every
       sample it draws, for one timestep at full resolution.
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-021
     severity: SHOULD
@@ -1672,6 +2197,8 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       Non-spatial dimensions SHOULD have a chunk length of 1.
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-022
     severity: SHOULD
@@ -1681,6 +2208,8 @@ requirements:
     quote: >-
       A store chunked for time-series access SHOULD be published beside a
       display-chunked copy.
+    applies_to:
+      - "file:*.zarr/"
 
   - id: PORTO-ZARR-023
     severity: SHOULD
@@ -1689,6 +2218,8 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       Chunks SHOULD be 256 to 1024 samples on X and Y.
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-024
     severity: MAY
@@ -1697,6 +2228,8 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       A shard MAY be larger on X and Y.
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-025
     severity: MUST
@@ -1706,6 +2239,8 @@ requirements:
     quote: >-
       A shard MUST NOT span the non-spatial dimensions by a product of more
       than 8.
+    applies_to:
+      - "file:zarr.json"
 
   - id: PORTO-ZARR-026
     severity: SHOULD
@@ -1714,6 +2249,8 @@ requirements:
     file: specs/incubating/zarr.md
     quote: >-
       Every codec in the chain SHOULD have a JavaScript implementation.
+    applies_to:
+      - "file:zarr.json"
 
 exclusions:
   # RFC 2119 preamble: keyword mentions, not requirements.

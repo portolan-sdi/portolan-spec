@@ -1,0 +1,79 @@
+# core.md: Core Structure, Conformance and Versioning, AGENTS.md, README.md.
+# These apply to every catalog, so most entries have no `when`.
+
+contributions:
+  - id: root-catalog
+    title: A root catalog.json that is valid STAC 1.1.0
+    files:
+      - path: catalog.json
+        note: root · STAC 1.1.0
+        fixed: true
+    stac:
+      catalog:
+        type: Catalog
+        stac_version: 1.1.0
+        stac_extensions:
+          - "{profile_uri}"
+        id: "{catalog}"
+        title: "{catalog_title}"
+        description: >-
+          {catalog_title}. Each collection in this catalog is listed below.
+        links:
+          - rel: root
+            href: ./catalog.json
+            type: application/json
+
+
+  - id: catalog-docs
+    title: AGENTS.md and README.md beside every catalog.json
+    files:
+      - path: AGENTS.md
+        note: rel agents
+        fixed: true
+      - path: README.md
+        note: rel describedby
+        fixed: true
+    stac:
+      catalog:
+        links:
+          - rel: agents
+            href: ./AGENTS.md
+            type: text/markdown
+            title: Guidance for AI agents
+          - rel: describedby
+            href: ./README.md
+            type: text/markdown
+            title: About this catalog
+
+  - id: collection-docs
+    title: collection.json, AGENTS.md, and README.md in every collection folder
+    files:
+      - path: "{collection_dir}/"
+        note: folder named with the collection ID
+      - path: "{collection_dir}/collection.json"
+        note: STAC collection
+        fixed: true
+      - path: "{collection_dir}/AGENTS.md"
+        note: rel agents
+        fixed: true
+      - path: "{collection_dir}/README.md"
+        note: rel describedby · title, description, license, provenance
+        fixed: true
+    stac:
+      collection:
+        type: Collection
+        stac_version: 1.1.0
+        stac_extensions:
+          - "{profile_uri}"
+        id: "{collection}"
+        title: "{collection_title}"
+        description: "{collection_title}."
+        links:
+          - rel: agents
+            href: ./AGENTS.md
+            type: text/markdown
+            title: Guidance for AI agents
+          - rel: describedby
+            href: ./README.md
+            type: text/markdown
+            title: About this collection

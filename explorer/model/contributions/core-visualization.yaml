@@ -1,0 +1,66 @@
+# core.md: Visualization and Visualization Styles. The PMTiles derivative,
+# its link, and its layers belong to the formats files; this file covers
+# the render path, the thumbnail, and the style assets.
+
+contributions:
+  # ------------------------------------------------------------ thumbnail
+  - id: thumbnail
+    title: A thumbnail made from the default styling
+    files:
+      - path: "{collection_dir}/thumbnail.png"
+        note: thumbnail · image/png
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/file/v2.1.0/schema.json
+        assets:
+          thumbnail:
+            href: ./thumbnail.png
+            type: image/png
+            roles: [thumbnail]
+            title: Thumbnail
+            description: A preview of {collection_title}, drawn with the default style.
+            "file:size": 48213
+            "file:checksum": "12203a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532"
+
+  - id: style-default
+    title: A MapLibre style asset marked as the default
+    when:
+      all:
+        - {kind: vector}
+        - any:
+            - {drawable: "no"}
+            - {extras: several-styles}
+    files:
+      - path: "{collection_dir}/styles/"
+        note: style files
+      - path: "{collection_dir}/styles/default.json"
+        note: MapLibre style · roles style, default
+    stac:
+      collection:
+        assets:
+          style-default:
+            href: ./styles/default.json
+            type: application/vnd.mapbox.style+json
+            roles: [style, default]
+            title: Default style
+            description: The MapLibre GL style used to draw the thumbnail.
+            "file:size": 2841
+            "file:checksum": "1220f4b5c2b9e0a4d0e7f8b6a3c1d2e9f0a7b4c8d1e2f3a4b5c6d7e8f9a0b1c2d3e4"
+  - id: style-several-vector
+    title: A second, labeled MapLibre style
+    when: {kind: vector, extras: several-styles}
+    files:
+      - path: "{collection_dir}/styles/labeled.json"
+        note: MapLibre style · role style
+    stac:
+      collection:
+        assets:
+          style-labeled:
+            href: ./styles/labeled.json
+            type: application/vnd.mapbox.style+json
+            roles: [style]
+            title: Labeled
+            description: The default style with feature labels.
+            "file:size": 3307
+            "file:checksum": "12209c1e5b3a7d2f4e6b8a0c2d4f6e8a0b2c4d6e8f0a2b4c6d8e0f2a4b6c8d0e2f4a"

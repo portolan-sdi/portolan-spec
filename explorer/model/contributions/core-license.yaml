@@ -1,0 +1,20 @@
+# core.md: License.
+
+contributions:
+  - id: license-spdx
+    title: An SPDX license ID
+    when: {not: {extras: license-other}}
+    stac:
+      collection:
+        license: CC-BY-4.0
+  - id: license-other
+    title: '"other" with a license link when no SPDX ID fits'
+    when: {extras: license-other}
+    stac:
+      collection:
+        license: other
+        links:
+          - rel: license
+            href: "{producer_url}/open-data-licence"
+            type: text/html
+            title: "{producer} Open Data Licence"

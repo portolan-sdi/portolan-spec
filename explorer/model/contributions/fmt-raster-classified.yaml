@@ -1,0 +1,87 @@
+# formats.md: Raster, Classified rasters and Imagery. What the pixel values
+# mean decides what the data asset carries: a class list, band statistics,
+# or nodata on each band. The bands sit on the collection's data asset for a
+# single image, and on each item's data asset for scenes.
+
+x-classes: &classes
+  - {value: 0, name: no-data, title: No data, nodata: true}
+  - {value: 10, name: tree-cover, title: Tree cover, color_hint: "006400"}
+  - {value: 20, name: shrubland, title: Shrubland, color_hint: FFBB22}
+  - {value: 30, name: grassland, title: Grassland, color_hint: FFFF4C}
+  - {value: 40, name: cropland, title: Cropland, color_hint: F096FF}
+  - {value: 50, name: built-up, title: Built-up, color_hint: FA0000}
+  - {value: 80, name: permanent-water, title: Permanent water bodies, color_hint: "0064C8"}
+
+x-classified-asset: &classified-asset
+  data_type: uint8
+  nodata: 0
+  classification:classes: *classes
+
+x-elevation-bands: &elevation-bands
+  bands:
+    - name: elevation
+      data_type: float32
+      nodata: -9999
+      unit: m
+      statistics:
+        minimum: -3.2
+        maximum: 190.4
+        mean: 31.7
+        stddev: 24.9
+        valid_percent: 87.5
+
+x-imagery-bands: &imagery-bands
+  bands:
+    - {name: red, data_type: uint8, nodata: 0, statistics: {minimum: 1, maximum: 255, mean: 112.4, stddev: 41.8, valid_percent: 99.1}}
+    - {name: green, data_type: uint8, nodata: 0, statistics: {minimum: 1, maximum: 255, mean: 118.9, stddev: 36.2, valid_percent: 99.1}}
+    - {name: blue, data_type: uint8, nodata: 0, statistics: {minimum: 1, maximum: 255, mean: 101.3, stddev: 33.5, valid_percent: 99.1}}
+    - {name: nir, data_type: uint8, nodata: 0, statistics: {minimum: 1, maximum: 255, mean: 131.6, stddev: 47.0, valid_percent: 99.1}}
+
+contributions:
+  # ---------------------------------------------------------------- classified
+  - id: classified-single-image
+    title: Class list on the collection's data asset
+    when: {kind: raster, raster-type: classified, raster-layout: one}
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/classification/v2.0.0/schema.json
+        assets:
+          data: *classified-asset
+  - id: classified-scene-items
+    title: Class list on each item's data asset
+    when: {kind: raster, raster-type: classified, raster-layout: scenes}
+    stac:
+      item:
+        stac_extensions:
+          - https://stac-extensions.github.io/classification/v2.0.0/schema.json
+        assets:
+          data: *classified-asset
+  - id: continuous-single-image
+    title: Band statistics on the collection's data asset
+    when: {kind: raster, raster-type: continuous, raster-layout: one}
+    stac:
+      collection:
+        assets:
+          data: *elevation-bands
+  - id: continuous-scene-items
+    title: Band statistics on each item's data asset
+    when: {kind: raster, raster-type: continuous, raster-layout: scenes}
+    stac:
+      item:
+        assets:
+          data: *elevation-bands
+  - id: imagery-single-image
+    title: Four bands with nodata on the collection's data asset
+    when: {kind: raster, raster-type: imagery, raster-layout: one}
+    stac:
+      collection:
+        assets:
+          data: *imagery-bands
+  - id: imagery-scene-items
+    title: Four bands with nodata on each item's data asset, and a valid-data footprint
+    when: {kind: raster, raster-type: imagery, raster-layout: scenes}
+    stac:
+      item:
+        assets:
+          data: *imagery-bands

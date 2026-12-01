@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spec explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="app/explorer.css">
+  <style>
+    body { margin: 0; padding: 32px 0 64px; background: #fcfcfa; }
+  </style>
+</head>
+<body>
+  <div id="explorer"
+       data-model="model/index.yaml"
+       data-requirements="../specs/portolan/requirements.yaml"
+       data-spec-text="../{file}"
+       data-spec-pages="https://spec.portolan-sdi.org/next/"
+       data-mode="local"></div>
+  <script type="module" src="app/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+# formats.md: Vector, PMTiles. The visualization derivative of a vector
+# collection that a browser cannot draw from the GeoParquet alone.
+
+contributions:
+  - id: pmtiles-derivative
+    title: PMTiles as the visualization derivative, linked with rel pmtiles
+    when: {kind: vector, drawable: "no"}
+    files:
+      - path: "{data_dir}/{collection}.pmtiles"
+        note: PMTiles · rel pmtiles, visual
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json
+        links:
+          - rel: pmtiles
+            href: "{data_href}/{collection}.pmtiles"
+            type: application/vnd.pmtiles
+            title: Web map tiles
+            pmtiles:layers: ["{pmtiles_layer}"]
+        assets:
+          visual:
+            href: "{data_href}/{collection}.pmtiles"
+            type: application/vnd.pmtiles
+            title: "{collection_title} (PMTiles)"
+            description: Vector tiles for web maps, built from the GeoParquet data.
+            roles: [visual]
+            file:size: 9437184
+            file:checksum: "12203c8e5a2f7b1d9046e3c8f5a2b7d1e4906c3f8a5b2e7d1c4f9a63b8e5d2c7f1a4"
+  - id: pmtiles-style
+    title: A MapLibre GL style in styles/, registered as a `style` asset
+    when: {kind: vector, drawable: "no"}
+    files:
+      - path: "{collection_dir}/styles/"
+        note: MapLibre GL styles
+        fixed: true
+      - path: "{collection_dir}/styles/default.json"
+        note: MapLibre GL v8 · sources.data.url → the PMTiles
+    stac:
+      collection:
+        assets:
+          style-default:
+            href: ./styles/default.json
+            type: application/vnd.mapbox.style+json
+            title: Default map style
+            description: MapLibre GL style v8 that draws the PMTiles layer.
+            roles: [style, default]
+            file:size: 2304
+            file:checksum: "12207b0e3d6c9f2a5b8e1d4c7f0a3b6e9d2c5f8b1e4a7d0c3f6b9e2a5d8c1f4b7e09"
