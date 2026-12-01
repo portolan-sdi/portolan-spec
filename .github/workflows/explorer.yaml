@@ -1,0 +1,51 @@
+name: Explorer
+
+# Checks the explorer model under explorer/: every question, contribution,
+# and case, and each `applies_to` target in the requirements manifest.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - explorer/**
+      - specs/portolan/requirements.yaml
+      - stac/json-schema/**
+      - stac/package.json
+      - .github/workflows/explorer.yaml
+  pull_request:
+    paths:
+      - explorer/**
+      - specs/portolan/requirements.yaml
+      - stac/json-schema/**
+      - stac/package.json
+      - .github/workflows/explorer.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: explorer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The version comes from packageManager in explorer/package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: explorer/package.json
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: explorer/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test

@@ -21,3 +21,4 @@ jobs:
       # Exact version, setup-uv has no floating v9 tag. See examples-checks.yaml.
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - run: uv run specs/tools/check_requirements.py
+      - run: uv run specs/tools/test_check_requirements.py

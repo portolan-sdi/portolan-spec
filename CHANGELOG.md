@@ -9,6 +9,20 @@ under the pre-1.0 bump policy described in the [README](README.md#versioning).
 
 ## Unreleased
 
+### Added
+
+- **A spec explorer shows the layout the spec asks for.** You answer
+  questions about a catalog and its collections. The page shows the folders and
+  files. Point at a file to read the spec rules behind it. The site serves
+  one explorer for each version. A new check validates the explorer model
+  against `specs/portolan/requirements.yaml` on every change.
+- **Each requirement states what it applies to.** A new `applies_to` key in
+  `specs/portolan/requirements.yaml` names the JSON keys, files, storage
+  location, or software that a requirement is about. The explorer reads its
+  rule links from this key. `specs/tools/check_requirements.py` fails when a
+  requirement has no `applies_to`, and it now checks `enforcement` and the
+  order of the keys.
+
 ## 0.3.0 - 2026-11-17
 
 ### Added

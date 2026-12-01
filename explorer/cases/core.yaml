@@ -1,0 +1,172 @@
+# Presets and fixtures for core.md. Each case changes a few core answers
+# from the defaults and asserts what tells it apart. Unanswered questions
+# take their default (vector, one file, official, Amazon S3, one
+# collection, one language, no git, no extras).
+
+cases:
+  # ------------------------------------------------------------ origin
+  - id: core-official-s3
+    title: "Core: official catalog in one S3 bucket"
+    answers:
+      kind: vector
+      vector-layout: one
+      origin: official
+      host: s3
+    expect:
+      files:
+        present:
+          - catalog.json
+          - AGENTS.md
+          - README.md
+          - s3://example-bucket/
+        absent:
+          - es/
+          - _assets/
+
+  - id: core-mirror-service-stac
+    title: "Core: mirror of a service whose source has STAC"
+    answers:
+      kind: vector
+      vector-layout: one
+      origin: mirror
+      source-stac: "yes"
+      source-format: convert
+      host: https-server
+    expect:
+      files:
+        absent:
+          - s3://example-bucket/
+  - id: core-mirror-file-source-coop
+    title: "Core: mirror of a downloadable file, on Source Cooperative"
+    answers:
+      kind: vector
+      vector-layout: one
+      origin: mirror
+      source-stac: "no"
+      source-format: convert-file
+      host: source-coop
+    expect:
+      files:
+        present:
+          - s3://us-west-2.opendata.source.coop/
+  - id: core-mirror-native-r2
+    title: "Core: mirror that points at upstream cloud-native files, on R2"
+    answers:
+      kind: vector
+      vector-layout: one
+      origin: mirror
+      source-stac: "no"
+      source-format: native
+      host: s3-compatible
+
+  # ------------------------------------------------------------ hosts
+  - id: core-r2-converted
+    title: "Core: official catalog on an S3-compatible service"
+    answers:
+      kind: vector
+      vector-layout: one
+      host: s3-compatible
+  - id: core-pages-plus-bucket
+    title: "Core: metadata on GitHub Pages, data in a bucket, with a logo"
+    answers:
+      kind: vector
+      vector-layout: one
+      host: pages-plus-bucket
+      extras: []
+      logo: yes
+    expect:
+      files:
+        present:
+          - https://data.example.org/
+          - _assets/logo.png
+  # ------------------------------------------------------------ catalog shape
+  - id: core-nested-styles
+    title: "Core: collections grouped by theme, with two map styles"
+    answers:
+      kind: vector
+      vector-layout: one
+      drawable: "no"
+      catalog-shape: nested
+      extras: [several-styles]
+    expect:
+      files:
+        present:
+          - <theme>/catalog.json
+          - <theme>/AGENTS.md
+          - <theme>/README.md
+      breaks:
+        - PORTO-CORE-016
+
+  - id: core-many-versioned
+    title: "Core: twenty or more collections, a versioned dataset"
+    answers:
+      kind: vector
+      vector-layout: one
+      catalog-shape: many
+      extras: [versioned]
+    expect:
+      files:
+        present:
+          - <theme>/catalog.json
+          - "<theme>/catalog.json"
+  # ------------------------------------------------------------ languages
+      breaks:
+        - PORTO-CORE-016
+
+  - id: core-multilingual-license
+    title: "Core: English and Spanish trees, a license with no SPDX ID"
+    answers:
+      kind: vector
+      vector-layout: one
+      languages: several
+      extras: [license-other]
+    expect:
+      files:
+        present:
+          - es/catalog.json
+          - es/AGENTS.md
+          - es/README.md
+  - id: core-multilingual-nested
+    title: "Core: English and Spanish trees with sub-catalogs"
+    answers:
+      kind: vector
+      vector-layout: one
+      catalog-shape: nested
+      languages: several
+    expect:
+      files:
+        present:
+          - es/<theme>/catalog.json
+          - <theme>/catalog.json
+      breaks:
+        - PORTO-CORE-016
+
+  - id: core-codebook-iso
+    title: "Core: a table with a codebook and ISO metadata"
+    answers:
+      kind: tabular
+      extras: [coded-variables, iso-metadata]
+  - id: core-vector-items
+    title: "Core: several distinct vector files, one item each"
+    answers:
+      kind: vector
+      vector-layout: items
+      drawable: "yes"
+  - id: core-raster-scenes
+    title: "Core: raster scenes as items"
+    answers:
+      kind: raster
+      raster-layout: scenes
+  - id: core-partition-regions
+    title: "Core: partitions by named region as items"
+    answers:
+      kind: vector
+      vector-layout: partitioned
+      partition-scheme: named-region
+  - id: core-legacy-alternate
+    title: "Core: a CSV copy beside the GeoParquet"
+    answers:
+      kind: vector
+      vector-layout: one
+      serializations: [legacy-alternate]
+    expect:

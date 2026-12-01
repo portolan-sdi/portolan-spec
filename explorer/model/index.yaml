@@ -1,0 +1,42 @@
+# Load order for the explorer model. Paths are relative to this file.
+# The page and check.mjs read only the files listed here.
+questions: questions.yaml
+
+# Example names. Defaults merge in this order. `names` entries apply in
+# this order, so a later file can override an earlier one.
+examples:
+  - examples.yaml
+  - examples-core.yaml
+  - examples-formats.yaml
+
+# One file per spec section. Contributions apply in this order, so a later
+# file's scalar value wins in the generated JSON.
+contributions:
+  - contributions/core-structure.yaml
+  - contributions/core-catalogs.yaml
+  - contributions/core-items.yaml
+  - contributions/core-assets.yaml
+  - contributions/core-links.yaml
+  - contributions/core-metadata.yaml
+  - contributions/core-storage.yaml
+  - contributions/core-providers.yaml
+  - contributions/core-provenance.yaml
+  - contributions/core-license.yaml
+  - contributions/core-logo.yaml
+  - contributions/core-visualization.yaml
+  - contributions/fmt-general.yaml
+  - contributions/fmt-vector.yaml
+  - contributions/fmt-pmtiles.yaml
+  - contributions/fmt-partitioned.yaml
+  - contributions/fmt-raster.yaml
+  - contributions/fmt-raster-classified.yaml
+  - contributions/fmt-raster-scenes.yaml
+  - contributions/fmt-tabular.yaml
+  - contributions/fmt-point-cloud.yaml
+  - contributions/fmt-derivatives.yaml
+  - contributions/zarr.yaml
+
+
+cases:
+  - ../cases/core.yaml
+  - ../cases/formats.yaml

@@ -22,6 +22,11 @@ sentence it governs, so the check needs no markup inside the markdown:
    changelog, so before this check the census drifted every time a
    requirement landed without a release (#150).
 
+4. Every requirement states what it applies to. ``applies_to`` is a list of
+   targets, and it is the last key of the entry. The spec explorer shows a
+   requirement on each target, so a requirement without the key is invisible
+   there. An empty list is correct for a requirement that no target shows.
+
 An entry with ``status: incubating`` anchors a requirement in a document under
 specs/incubating/. Checks 1 and 2 cover it. The census in check 3 leaves it
 out, because it is outside the conformance surface.
@@ -63,6 +68,17 @@ KEYWORD = re.compile(
 )
 SEVERITIES = {"MUST", "SHOULD", "MAY"}
 ID_PATTERN = re.compile(r"^PORTO-(CORE|FMT|ZARR)-\d{3}$")
+ENFORCEMENTS = {"validator", "process"}
+# A target names what a requirement applies to: a key in a STAC document
+# ("collection:/assets/*/alternate", or "collection:" for the whole document),
+# a file or folder ("file:AGENTS.md"), the storage location ("server"), or
+# software that reads the catalog ("reader"). explorer/app/targets.js reads
+# the same form, and `pnpm targets` in explorer/ lists the values in use.
+TARGET = re.compile(
+    r"^(?:server|reader|file:[^\s]+|(?:catalog|collection|item):(?:/[^\s]*)?)$"
+)
+# rashid reads the manifest with a pattern that expects this key order.
+KEY_ORDER = ["id", "severity", "enforcement", "status", "file", "quote", "applies_to"]
 # An incubating requirement is outside the conformance surface, so the
 # changelog census does not count it.
 INCUBATING = "incubating"
@@ -109,10 +125,41 @@ def census_errors(manifest: dict) -> list[str]:
     ]
 
 
+def shape_errors(entry: dict) -> list[str]:
+    """Check the keys of one requirement: their order, and `applies_to`."""
+    rid = entry.get("id", "?")
+    errors = []
+    unknown = [key for key in entry if key not in KEY_ORDER]
+    if unknown:
+        errors.append(f"{rid}: unknown key(s) {unknown}")
+    known = [key for key in entry if key in KEY_ORDER]
+    if known != [key for key in KEY_ORDER if key in entry]:
+        errors.append(f"{rid}: keys must be in the order {KEY_ORDER}")
+    if entry.get("enforcement") not in ENFORCEMENTS:
+        errors.append(
+            f"{rid}: enforcement {entry.get('enforcement')!r} not in {sorted(ENFORCEMENTS)}"
+        )
+    if "applies_to" not in entry:
+        errors.append(f"{rid}: missing applies_to (use [] when no target shows it)")
+        return errors
+    targets = entry["applies_to"]
+    if not isinstance(targets, list):
+        errors.append(f"{rid}: applies_to must be a list")
+        return errors
+    for target in targets:
+        if not isinstance(target, str) or not TARGET.match(target):
+            errors.append(f"{rid}: applies_to has a malformed target {target!r}")
+    if len(set(map(str, targets))) != len(targets):
+        errors.append(f"{rid}: applies_to repeats a target")
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
     manifest = yaml.safe_load(MANIFEST.read_text())
     errors.extend(census_errors(manifest))
+    for entry in manifest["requirements"]:
+        errors.extend(shape_errors(entry))
 
     seen_ids: set[str] = set()
     per_file_spans: dict[str, list[tuple[int, int]]] = {}
@@ -153,7 +200,9 @@ def main() -> int:
             per_file_spans[rel] = []
         found = spans_of(quote, texts[rel])
         if not found:
-            errors.append(f"exclusion quote not found verbatim in {rel}: {quote[:60]}...")
+            errors.append(
+                f"exclusion quote not found verbatim in {rel}: {quote[:60]}..."
+            )
         per_file_spans[rel].extend(found)
 
     for rel in manifest["files"]:

@@ -1,0 +1,36 @@
+# core.md: Data Storage (byte-range requests, CORS, validation). These
+# rules bind the servers that hold the publisher's own files, so the host
+# answer decides how each one is met.
+
+contributions:
+  - id: storage-s3
+    title: Amazon S3 serves ranges; CORS is set on the bucket
+    when: {host: s3}
+    files:
+      - path: "{s3_base}/"
+        note: bucket address
+  - id: storage-s3-compatible
+    title: An S3-compatible service serves ranges; CORS is set per bucket
+    when: {host: s3-compatible}
+    files:
+      - path: "{s3_base}/"
+        note: bucket address · endpoint {s3_endpoint}
+  - id: storage-source-coop
+    title: Source Cooperative runs the server
+    when: {host: source-coop}
+    files:
+      - path: "{s3_base}/"
+        note: bucket address
+
+  - id: storage-pages-plus-bucket
+    title: Metadata on Pages needs only CORS; the data bucket needs ranges too
+    when: {host: pages-plus-bucket}
+    files:
+      - path: "{data_dir}/"
+        note: data bucket · byte ranges and CORS
+  - id: storage-upstream-data
+    title: Data assets on the source's server are not probed
+    when: {source-format: native}
+    files:
+      - path: "{data_dir}/"
+        note: the source's server · not probed

@@ -1,0 +1,32 @@
+# Example names, so the tree and the JSON read like real data.
+# `defaults` apply first. Then each entry in `names` whose `when` holds
+# overrides them, in order. A value may use other values: "{collection}".
+defaults:
+  # check.mjs fails when this does not match stac/package.json.
+  profile_uri: https://schemas.portolan-sdi.org/portolan/v0.4.0/schema.json
+  catalog: "<catalog>"
+  catalog_title: "Catalog title"
+  collection: "<collection>"
+  collection_title: "Collection title"
+  collection_dir: "{collection}"
+  # Where data files sit, relative to the catalog root or as an absolute
+  # URL. The tree groups absolute paths under their host.
+  data_dir: "{collection_dir}"
+  # The prefix of a data asset href, relative to collection.json.
+  data_href: "."
+  https_base: https://data.example.org/{catalog}
+  s3_base: s3://example-bucket/{catalog}
+  # Extent. A value that fills a whole string ("{bbox}") keeps its type.
+  bbox: [-180, -90, 180, 90]
+  interval_start: "2024-01-01T00:00:00Z"
+  interval_end: "2024-12-31T23:59:59Z"
+  # An item covers the collection unless a dataset names its own.
+  # Every four-number list also gets a GeoJSON polygon: {name_polygon}.
+  item_bbox: "{bbox}"
+  item_geometry: "{item_bbox_polygon}"
+  scene_datetime: "2024-06-30T00:00:00Z"
+  producer: "Data producer"
+  producer_url: "https://producer.example.org"
+  host_name: "Your organization"
+  host_url: "https://www.example.org"
+names: []

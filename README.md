@@ -222,6 +222,11 @@ next release. Edit [`stac/json-schema/schema.json`](stac/json-schema/schema.json
 in the same PR as the prose it enforces. The [release steps](#releasing) set the
 version.
 
+A change to a requirement also sets its `applies_to` in
+[`specs/portolan/requirements.yaml`](specs/portolan/requirements.yaml), so the
+[explorer](explorer/) shows it. [`explorer/AGENTS.md`](explorer/AGENTS.md#rule-links)
+lists the targets.
+
 ### Companion validator PRs
 
 The spec is ground truth and [rashid](https://github.com/portolan-sdi/rashid) is

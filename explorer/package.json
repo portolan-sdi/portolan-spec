@@ -1,0 +1,19 @@
+{
+  "name": "portolan-spec-explorer",
+  "private": true,
+  "description": "Click-through explorer of what the Portolan spec asks for, with side-by-side comparison",
+  "type": "module",
+  "packageManager": "pnpm@10.12.4",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node check.mjs",
+    "targets": "node targets.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "serve": "node serve.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1"
+  }
+}

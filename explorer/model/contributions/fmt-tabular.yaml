@@ -1,0 +1,48 @@
+# formats.md: Tabular (Non-Geospatial). A Parquet table with no geometry,
+# as a single-file collection.
+
+contributions:
+  - id: tabular-parquet
+    title: One Parquet table as the collection's `data` asset
+    when: {kind: tabular}
+    files:
+      - path: "{data_dir}/{table_name}.parquet"
+        note: Parquet, no geometry · data
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/table/v1.2.0/schema.json
+        table:columns:
+          - name: geo
+            type: string
+            description: NUTS 0 code of the country, such as DE or FR.
+          - name: time_period
+            type: string
+            description: Half-year the price applies to, such as 2024-S1.
+          - name: price_eur_kwh
+            type: double
+            description: Average price in euros per kWh, all taxes and levies included.
+        assets:
+          data:
+            href: "{data_href}/{table_name}.parquet"
+            type: application/vnd.apache.parquet
+            title: "{collection_title} (Parquet)"
+            description: Parquet table with no geometry column, zstd-compressed.
+            roles: [data]
+  - id: tabular-csv-alternate
+    title: The CSV kept as an alternate beside the Parquet primary
+    when: {kind: tabular, serializations: legacy-alternate}
+    files:
+      - path: "{data_dir}/{table_name}.csv"
+        note: CSV · alternate, not cloud-native
+    stac:
+      collection:
+        assets:
+          data-csv:
+            href: "{data_href}/{table_name}.csv"
+            type: text/csv
+            title: "{collection_title} (CSV)"
+            description: The same table as CSV, for spreadsheet users. The Parquet asset is the primary.
+            roles: [data]
+            file:size: 1258291
+            file:checksum: "1220f3a6c9d2e5b8f1a4c7d0e3b6f9a2c5d8e1b4f7a0c3d6e9b2f5a8c1d4e7b0f3a6"

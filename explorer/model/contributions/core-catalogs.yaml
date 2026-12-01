@@ -1,0 +1,50 @@
+# core.md: Catalogs, Collections, Nested Catalogs / Flat Collections.
+# The catalog shape answer decides whether the root links straight to the
+# collection or through a sub-catalog.
+
+contributions:
+
+  - id: catalog-single-child
+    title: The root catalog links straight to its one collection
+    when: {catalog-shape: single}
+    stac:
+      catalog:
+        links:
+          - rel: child
+            href: ./{collection_dir}/collection.json
+            type: application/json
+            title: "{collection_title}"
+
+  # ------------------------------------------------------------ sub-catalogs
+  - id: catalog-subcatalogs
+    title: A thematic sub-catalog between the root and the collection
+    when: {catalog-shape: [nested, many]}
+    files:
+      - path: "{theme}/"
+        note: sub-catalog · organizes only
+      - path: "{theme}/catalog.json"
+        note: intermediate catalog · links root, parent, child
+        fixed: true
+      - path: "{theme}/AGENTS.md"
+        note: rel agents
+        fixed: true
+      - path: "{theme}/README.md"
+        note: rel describedby
+        fixed: true
+    stac:
+      catalog:
+        links:
+          - rel: child
+            href: ./{theme}/catalog.json
+            type: application/json
+            title: "{theme_title}"
+      collection:
+        id: "{collection_id}"
+    breaks:
+      - PORTO-CORE-016
+  - id: catalog-many-children
+    title: Twenty or more collections are grouped into sub-catalogs
+    when: {catalog-shape: many}
+    files:
+      - path: "{theme}/catalog.json"
+        note: one sub-catalog per theme, each with fewer than twenty children

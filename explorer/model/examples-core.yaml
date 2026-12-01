@@ -1,0 +1,106 @@
+# Example names for the core answers: hosting, catalog shape, languages,
+# origin, and git. The formats file (examples-formats.yaml) loads after this
+# one, so it may override any value here, and it owns the catalog and
+# collection names for each kind of data.
+#
+# Load-bearing values (see ../AGENTS.md):
+#   collection_dir  the collection folder, relative to the catalog root
+#   data_dir        where the data files sit: relative, or an absolute URL
+#   data_href       the data href prefix, relative to collection.json
+#   https_base      the public https URL of the catalog root
+#   s3_base         the bucket URL of the catalog root ("" when there is none)
+defaults:
+  # The collection ID. A nested collection's ID is its path (core.md,
+  # Nested Catalogs, Flat Collections).
+  collection_id: "{collection}"
+  # From the collection folder up to the catalog root.
+  to_root: "../"
+  # The bucket URL of the collection folder, for s3 alternates.
+  data_s3_dir: "{s3_base}/{collection_dir}"
+  # One representative item, where items exist.
+  item: "<item>"
+  item_title: "Item title"
+  # The primary data file name. Used by core alternates and checksums.
+  data_file: "{collection}.parquet"
+  item_file: "{item}.parquet"
+  # Sub-catalog theme for nested catalogs.
+  theme: "<theme>"
+  theme_title: "Theme title"
+  # Upstream source, for mirrors.
+  source_page: "{producer_url}/data/{collection}"
+  source_stac: "{producer_url}/stac/catalog.json"
+  source_service: "{producer_url}/arcgis/rest/services/{collection}/FeatureServer/0?f=json"
+  sync_time: "2026-11-30T06:00:00Z"
+  s3_endpoint: ""
+
+names:
+  # ---------------------------------------------------------- file names by kind
+  - when: { kind: raster }
+    values:
+      data_file: "{collection}.tif"
+      item_file: "{item}.tif"
+  - when: { kind: point-cloud }
+    values:
+      data_file: "{collection}.copc.laz"
+  - when: { raster-layout: scenes }
+    values:
+      item: "<item>"
+      item_title: "Item title"
+  # The item folder is the partition folder that fmt-partitioned.yaml
+  # writes, so the item JSON sits beside its part file.
+  - when: { partition-scheme: named-region }
+    values:
+      item: "<region>"
+      item_title: "Region name"
+      item_file: part-0.parquet
+
+  # ---------------------------------------------------------- hosts
+  - when: { host: s3 }
+    values:
+      https_base: https://example-bucket.s3.us-west-2.amazonaws.com/{catalog}
+      s3_base: s3://example-bucket/{catalog}
+  - when: { host: s3-compatible }
+    values:
+      # A custom domain in front of a Cloudflare R2 bucket.
+      https_base: https://data.example.org/{catalog}
+      s3_base: s3://example-bucket/{catalog}
+      s3_endpoint: https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com
+  - when: { host: source-coop }
+    values:
+      https_base: https://data.source.coop/example-org/{catalog}
+      s3_base: s3://us-west-2.opendata.source.coop/example-org/{catalog}
+      # The Source Cooperative file listing resolves only absolute hrefs.
+      data_href: "{https_base}/{collection_dir}"
+  - when: { host: https-server }
+    values:
+      https_base: https://data.example.org/{catalog}
+      s3_base: ""
+      data_s3_dir: ""
+  - when: { host: pages-plus-bucket }
+    values:
+      https_base: https://example-org.github.io/{catalog}
+      s3_base: s3://example-bucket/{catalog}
+      data_dir: https://data.example.org/{catalog}/{collection_dir}
+      data_href: "{data_dir}"
+
+  # ---------------------------------------------------------- catalog shape
+  - when: { catalog-shape: [nested, many] }
+    values:
+      collection_dir: "{theme}/{collection}"
+      collection_id: "{theme}/{collection}"
+      to_root: "../../"
+
+  # ---------------------------------------------------------- origin
+  - when: { origin: mirror }
+    values:
+      producer: Example Statistics Office
+      producer_url: https://www.stats.example.gov
+      host_name: Example Open Data Collective
+      host_url: https://github.com/example-org
+  # The data assets point at the source's own files, so the data lives on
+  # the source's server whatever the host answer is.
+  - when: { source-format: native }
+    values:
+      data_dir: "{producer_url}/opendata/{collection}"
+      data_href: "{data_dir}"
+      data_s3_dir: ""

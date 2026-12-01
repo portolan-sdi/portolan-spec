@@ -1,0 +1,40 @@
+# formats.md: Raster, Optimized GeoTIFF conformance, Raster statistics.
+# core.md: Raster Collections, Visualization (for the visual derivative).
+
+contributions:
+  - id: cog-single-image
+    title: One COG as the collection's `data` asset
+    when: {kind: raster, raster-layout: one}
+    files:
+      - path: "{data_dir}/{collection}.tif"
+        note: COG · data
+    stac:
+      collection:
+        assets:
+          data:
+            href: "{data_href}/{collection}.tif"
+            type: image/tiff; application=geotiff; profile=cloud-optimized
+            title: "{collection_title} (COG)"
+            description: >-
+              Cloud Optimized GeoTIFF with 512 by 512 tiles, internal
+              overviews, and per-band statistics in the header.
+            roles: [data]
+  - id: cog-visual-derivative
+    title: A display-ready COG as the visualization derivative
+    when: {kind: raster, raster-layout: one, drawable: "no"}
+    files:
+      - path: "{data_dir}/{collection}-visual.tif"
+        note: COG · visual, 8-bit RGB
+    stac:
+      collection:
+        assets:
+          visual:
+            href: "{data_href}/{collection}-visual.tif"
+            type: image/tiff; application=geotiff; profile=cloud-optimized
+            title: "{collection_title}, display copy (COG)"
+            description: >-
+              8-bit RGB rendering of the data in Web Mercator, for web maps.
+              Not for analysis.
+            roles: [visual]
+            file:size: 25165824
+            file:checksum: "1220e4b7a0d3c6f9b2e5a8d1c4f7b0e3a6d9c2f5b8e1a4d7c0f3b6e9a2d5c8f1b4e7"
