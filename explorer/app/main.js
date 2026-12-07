@@ -10,11 +10,20 @@
 //                                            requirement's file, {name} its base name
 //   data-spec-pages="../"                    the spec site root, for links
 //   data-mode="site|local">                  local: reload on file changes
+//
+// Compare: a local server started with --compare offers other versions of
+// the spec: git refs, or folders with other checkouts (see serve.mjs). The
+// page then shows two versions side by side, by default the first of them
+// on the left and the working tree on the right. Only what differs
+// carries a mark (see compare.js). The site has no server, so it never
+// compares.
 
 import { loadModel, parseRequirements, resolveCatalog, causesOf, effectiveAnswers, completeAnswers, scopeOf } from "./engine.js";
 import { indexRequirements, idsFor, idsForLine, treeTargets, pointerTokens, sectionsOf, groupRules, SERVER, READER } from "./targets.js";
 import { validateModel } from "./validate.js";
 import { parseHash, toHash } from "./state.js";
+import { diffSeq } from "./diff.js";
+import { alignDoc, visibleRows, marked } from "./compare.js";
 
 const root = document.getElementById("explorer");
 const cfg = {
@@ -26,7 +35,7 @@ const cfg = {
 };
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const abs = (u) => new URL(u, location.href).href;
+const abs = (u, at = location.href) => new URL(u, at).href;
 const fetchText = async (u) => {
   const r = await fetch(u, { cache: "no-store" });
   if (!r.ok) throw new Error(`${r.status} ${r.statusText}: ${u}`);
@@ -40,30 +49,77 @@ let sections = {};          // requirement ID → {file, anchor, title}
 let errors = [];
 let state = { catalog: {}, collections: [{}] };
 let result = null;
+let bundles = new Map();    // version ID → {model, requirements, reqIndex, sections, errors}; "0" is the working tree
+let versions = [];          // [{id, label}]: the other versions that the local server offers
+let selfLabel = "Working tree";
+let pick = { left: "0", right: "" };  // the versions on screen; no right version means no comparison
+let other = null;           // the right version's catalog, while comparing
+let openFolds = new Set();  // runs of unchanged JSON lines that the user opened
 
 // The anchor that the site makes from a heading.
 const slug = (t) => t.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s/g, "-");
 
 // ------------------------------------------------------------ loading
 
-async function load() {
-  errors = [];
+// Loads the model, the manifest, and the spec text of one version. `at`
+// is the URL of its explorer folder.
+async function loadBundle(at) {
+  const b = { model: null, requirements: {}, reqIndex: new Map(), sections: {}, errors: [] };
   try {
-    const reqText = await fetchText(abs(cfg.requirements));
-    requirements = parseRequirements(reqText);
-    reqIndex = indexRequirements(requirements);
-    model = await loadModel(abs(cfg.model), fetchText);
-    errors.push(...validateModel(model, requirements));
-    const files = [...new Set(Object.values(requirements).map((r) => r.file))];
+    b.requirements = parseRequirements(await fetchText(abs(cfg.requirements, at)));
+    b.reqIndex = indexRequirements(b.requirements);
+    // A version from before the explorer existed has no model to compare.
+    b.model = await loadModel(abs(cfg.model, at), fetchText).catch((e) => {
+      throw new Error(`no explorer model at ${cfg.model} (${e.message || e})`);
+    });
+    b.errors.push(...validateModel(b.model, b.requirements));
+    const files = [...new Set(Object.values(b.requirements).map((r) => r.file))];
     const texts = {};
     await Promise.all(files.map(async (f) => {
       const u = cfg.specText.replace("{file}", f).replace("{name}", f.split("/").pop().replace(/\.md$/, ""));
-      try { texts[f] = await fetchText(abs(u)); } catch { /* refs then show the raw section */ }
+      try { texts[f] = await fetchText(abs(u, at)); } catch { /* refs then show the raw section */ }
     }));
-    sections = sectionsOf(requirements, texts, slug);
+    b.sections = sectionsOf(b.requirements, texts, slug);
   } catch (e) {
-    errors.push(String(e.message || e));
+    b.errors.push(String(e.message || e));
   }
+  return b;
+}
+
+const versionIds = () => ["0", ...versions.map((x) => x.id)];
+const labelOf = (id) => (id === "0" ? selfLabel : versions.find((x) => x.id === id)?.label || id);
+
+// The URL holds the versions on screen: left=<id>&right=<id>, or
+// right=none for one version alone. With no choice in the URL, the first
+// other version is on the left and the working tree on the right, so a
+// proposal in the working tree shows as a change to the version it
+// comes from.
+function readPick() {
+  const p = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const ok = (v) => versionIds().includes(v);
+  if (!versions.length) { pick = { left: "0", right: "" }; return; }
+  if (!p.has("left") && !p.has("right")) { pick = { left: versions[0].id, right: "0" }; return; }
+  pick = { left: ok(p.get("left")) ? p.get("left") : "0", right: ok(p.get("right")) ? p.get("right") : "" };
+}
+
+const pickHash = () => (versions.length ? `&left=${pick.left}&right=${pick.right || "none"}` : "");
+
+async function load() {
+  if (cfg.local) {
+    try {
+      const c = JSON.parse(await fetchText(abs("/__compare")));
+      versions = c.versions || [];
+      selfLabel = c.self || selfLabel;
+    } catch { versions = []; }
+  }
+  readPick();
+  const need = uniq([pick.left, pick.right].filter(Boolean));
+  const loaded = await Promise.all(need.map((id) => loadBundle(id === "0" ? location.href : abs(`/__compare/${id}/explorer/`))));
+  bundles = new Map(need.map((id, i) => [id, loaded[i]]));
+  // The questions come from the working tree when it is on screen, since
+  // that is the version that someone edits. Otherwise from the left.
+  ({ model, requirements, reqIndex, sections } = bundles.get(need.includes("0") ? "0" : pick.left));
+  errors = need.flatMap((id) => bundles.get(id).errors.map((e) => (need.length > 1 ? `${labelOf(id)}: ${e}` : e)));
   readHash();
   render();
 }
@@ -75,7 +131,7 @@ function readHash() {
 }
 
 function writeHash() {
-  history.replaceState(null, "", toHash(state, model));
+  history.replaceState(null, "", toHash(state, model) + pickHash());
 }
 
 // ------------------------------------------------------------ render
@@ -100,19 +156,27 @@ function render() {
     return;
   }
   try {
-    result = resolveCatalog(model, state);
+    // Each side resolves the answers with its own model. A side drops an
+    // answer to a question that it does not have.
+    const left = bundles.get(pick.left)?.model;
+    if (!left) throw new Error(`${labelOf(pick.left)} cannot be shown`);
+    result = resolveCatalog(left, state);
   } catch (e) {
     errors = [...errors, String(e.message || e)];
     result = null;
   }
+  other = null;
+  if (result && pick.right && bundles.get(pick.right)?.model) {
+    try { other = resolveCatalog(bundles.get(pick.right).model, state); } catch (e) { errors = [...errors, `${labelOf(pick.right)}: ${e.message || e}`]; }
+  }
   fresh = null;
   let gone = null;
-  if (pending && result) {
+  if (pending && result && !other) {
     fresh = { paths: new Set(result.tree.map((n) => n.path).filter((p) => !pending.paths.has(p))) };
     gone = pending.rows;
   }
   pending = null;
-  view = result ? buildView(gone) : null;
+  view = result ? (other ? buildCompare() : buildView(gone)) : null;
   if (pinned !== null && !view?.byPath.has(pinned)) pinned = null;
 
   const focus = document.activeElement?.dataset?.f;
@@ -121,13 +185,15 @@ function render() {
     <div class="x-grid">
       <svg class="x-links" aria-hidden="true"></svg>
       <div class="x-left">${renderLeft()}</div>
-      <div class="x-right">${result ? renderFigure() : ""}</div>
+      <div class="x-right">${result ? renderFigure() : `<div class="x-faces">${picksHtml()}</div>`}</div>
     </div>`;
   if (focus) for (const el of root.querySelectorAll("[data-f]")) if (el.dataset.f === focus) { el.focus({ preventScroll: true }); break; }
   if (pinned !== null) showTip(pinned);
+  fit();
 }
 
 function before() {
+  openFolds = new Set();
   if (result) pending = { paths: new Set(result.tree.map((n) => n.path)), rows: lastRows };
 }
 
@@ -148,7 +214,9 @@ function withGhosts(list, prev) {
   return out;
 }
 
-function buildView(gone) {
+// The rows of the Files face for one resolved catalog: the catalog's own
+// tree, and the blocks for files that live elsewhere.
+function treeRows(result) {
   const rootRow = { path: "", name: `${result.vars.catalog}/`, depth: 0, dir: true, note: "", fixed: false, from: result.rootFrom, by: result.rootBy };
   // Every block starts with the place its files live, as one full
   // address. The catalog's public address is the first row of the page.
@@ -182,6 +250,82 @@ function buildView(gone) {
   }
   if (main[0].addr) main = [main[0], ...aliases, ...main.slice(1).map((n) => ({ ...n, depth: n.depth - 1 }))];
   else main = [main[0], ...aliases.map((n) => ({ ...n, addr: false })), ...main.slice(1)];
+  return { main, out };
+}
+
+// Compare: both versions side by side. Files pair up by path. Each
+// document pairs up by value (see compare.js). A pair carries a mark only
+// when the versions differ.
+function buildCompare() {
+  const byPath = new Map();
+  const sides = [
+    { side: "l", res: result, b: bundles.get(pick.left) },
+    { side: "r", res: other, b: bundles.get(pick.right) },
+  ];
+  for (const s of sides) {
+    const t = treeRows(s.res);
+    const targets = treeTargets(s.res);
+    for (const list of [t.main, t.out]) {
+      list.forEach((n, i) => {
+        n.conn = cells(list, i);
+        n.cids = uniq([...(n.from || []), ...(n.by || []).map(strip)]);
+        n.rids = idsFor(s.b.reqIndex, n.addr ? [SERVER] : targets.get(n.path) || []);
+        n.broken = breaksOf(n.cids, s.b.model).sort();
+        n.keys = [];
+        n.b = s.b;
+        n.id = `${s.side}|${n.path}`;
+        byPath.set(n.id, n);
+      });
+    }
+    s.tree = t;
+  }
+  const [L, R] = sides;
+  const key = (n) => `${n.addr ? "@" : ""}${n.path}`;
+  const pairUp = (a, b) => diffSeq(a, b, key).map((o) => {
+    if (o.op === "-") return { l: o.a, r: null, flag: "del" };
+    if (o.op === "+") return { l: null, r: o.b, flag: "add" };
+    // The same file on both sides carries no mark. Where it breaks a rule
+    // on one side only, the broken mark on that side shows it.
+    return { l: o.a, r: o.b, flag: null, rules: o.a.broken.join() !== o.b.broken.join() };
+  });
+  const files = { main: pairUp(L.tree.main, R.tree.main), out: pairUp(L.tree.out, R.tree.out) };
+  const docs = [];
+  const unchanged = [];
+  for (const pair of [...files.main, ...files.out]) {
+    const n = pair.l?.doc ? pair.l : pair.r?.doc ? pair.r : null;
+    if (!n) continue;
+    const type = n.doc.type;
+    const lv = pair.l?.doc ? docOf(L.res, pair.l) : undefined;
+    const rv = pair.r?.doc ? docOf(R.res, pair.r) : undefined;
+    const rows = alignDoc(lv, rv);
+    if (!rows.some(marked)) { unchanged.push(n.path); continue; }
+    const show = visibleRows(rows);
+    const cellOf = (c, i, s, doc) => {
+      if (!c) return null;
+      const id = `${s.side}|${n.path}#${c.ptr}|${i}`;
+      const rids = c.ptr ? idsForLine(s.b.reqIndex, type, doc, pointerTokens(c.ptr)) : idsFor(s.b.reqIndex, [`${type}:`]);
+      const row = { ...c, id, path: id, rids, cids: [], keys: [], b: s.b, doc: null };
+      byPath.set(id, row);
+      return row;
+    };
+    const items = [];
+    for (let i = 0; i < rows.length;) {
+      if (show.has(i)) { items.push({ l: cellOf(rows[i].l, i, L, lv), r: cellOf(rows[i].r, i, R, rv) }); i++; continue; }
+      let j = i;
+      while (j < rows.length && !show.has(j)) j++;
+      const fold = `${n.path}@${i}`;
+      if (j - i < 2 || openFolds.has(fold)) for (let k = i; k < j; k++) items.push({ l: cellOf(rows[k].l, k, L, lv), r: cellOf(rows[k].r, k, R, rv) });
+      else items.push({ fold, count: j - i });
+      i = j;
+    }
+    docs.push({ path: n.path, items });
+  }
+  const changedFiles = [...files.main, ...files.out].some((x) => x.flag || x.rules);
+  return { cmp: true, byPath, files, changedFiles, docs, unchanged };
+}
+
+function buildView(gone) {
+  let { main, out } = treeRows(result);
   const byPath = new Map();
   const whenOf = new Map(model.contributions.map((c) => [c.id, c.when]));
   const targets = treeTargets(result);
@@ -308,9 +452,9 @@ function renderLeft() {
   return `${html}<div class="x-done"><button type="button" class="x-act" data-add data-f="add">Add a collection</button><button type="button" class="x-act" data-reset data-f="reset">Start over</button></div>`;
 }
 
-function breaksOf(ids) {
+function breaksOf(ids, m = model) {
   const out = [];
-  for (const c of model.contributions) {
+  for (const c of m.contributions) {
     if (!ids.includes(c.id)) continue;
     for (const id of c.breaks || []) if (!out.includes(id)) out.push(id);
   }
@@ -336,6 +480,14 @@ function cells(rows, i) {
 
 const dirName = (n) => `${n.name}${n.dir && !n.name.endsWith("/") ? "/" : ""}`;
 
+// The two version dropdowns. They show even when a version cannot load,
+// so that the user can pick another one.
+function picksHtml() {
+  if (!versions.length) return "";
+  const opt = (id, sel) => `<option value="${esc(id || "none")}"${id === sel ? " selected" : ""}>${esc(id ? labelOf(id) : "No comparison")}</option>`;
+  return `<div class="x-pick"><select data-left data-f="left" aria-label="Left version">${versionIds().map((id) => opt(id, pick.left)).join("")}</select><span>vs</span><select data-right data-f="right" aria-label="Right version">${["", ...versionIds()].map((id) => opt(id, pick.right)).join("")}</select></div>`;
+}
+
 function renderFigure() {
   const html = (list) => list.map((n, i) => {
     const inner = `${cells(list, i)}<span class="x-name">${esc(dirName(n))}</span>${n.note && !n.addr ? `<span class="x-lead"></span><span class="x-note">${esc(n.note)}</span>` : ""}`;
@@ -344,15 +496,16 @@ function renderFigure() {
     const cls = ["x-row", n.addr ? "is-addr" : "", broken ? "is-broken" : "", fresh?.paths.has(n.path) ? "is-new" : ""].filter(Boolean).join(" ");
     return `<li class="${cls}" data-path="${esc(n.path)}" data-causes="${esc(n.keys.join(" "))}"><button type="button" class="x-row-btn" data-file="${esc(n.path)}" data-f="row|${esc(n.path)}" aria-expanded="${pinned === n.path}">${inner}</button></li>`;
   }).join("");
-  const { main, out } = view.rows;
+  const { main, out } = view.rows || { main: [], out: [] };
   const face = (id, label) => `<button type="button" class="x-face" data-side="${id}" data-f="side|${id}" aria-pressed="${side === id}">${label}</button>`;
-  const faces = `<div class="x-faces">${face("files", "Files")}${face("json", "JSON")}</div>`;
+  const faces = `<div class="x-faces">${picksHtml()}${face("files", "Files")}${face("json", "JSON")}</div>`;
   // Rules for the products that consume a catalog. They are not about
   // anything in the catalog, so they sit in their own box, below it.
   const readers = idsFor(reqIndex, [READER]);
   const global = readers.length ? `<details class="x-global"${openGlobal ? " open" : ""}><summary data-f="global">Click to view separate conformance rules for products that consume Portolan catalogs.</summary>${rulesHtml(readers)}</details>` : "";
   const turn = flipped ? " is-turned" : "";
   flipped = false;
+  if (view.cmp) return `${faces}${renderCompare(turn)}${global}`;
   if (side === "json") {
     // The other face: every STAC document the answers produce, in tree
     // order. Each line is a row, so it tints and opens its rules as a file does.
@@ -360,6 +513,36 @@ function renderFigure() {
     return `${faces}<div class="x-fig is-json${turn}">${view.docs.map((d) => `<section class="x-doc" data-doc-path="${esc(d.path)}"><h3>${esc(d.path)}</h3><ul class="x-tree">${d.lines.map(line).join("")}</ul></section>`).join("")}<div class="x-tip" role="dialog" aria-label="Spec rules" hidden></div></div>${global}`;
   }
   return `${faces}<div class="x-fig${turn}"><div class="x-fig-body"><ul class="x-tree">${html(main)}</ul>${out.length ? `<ul class="x-tree x-tree-out">${html(out)}</ul>` : ""}</div><div class="x-tip" role="dialog" aria-label="Spec rules" hidden></div></div>${global}`;
+}
+
+const TIP = `<div class="x-tip" role="dialog" aria-label="Spec rules" hidden></div>`;
+const blank = `<div class="x-row x-blank" aria-hidden="true"></div>`;
+
+function renderCompare(turn) {
+  const btn = (n, inner, title = "") => `<button type="button" class="x-row-btn" data-file="${esc(n.id)}" data-f="row|${esc(n.id)}" aria-expanded="${pinned === n.id}"${title ? ` title="${esc(title)}"` : ""}>${inner}</button>`;
+  if (side === "json") {
+    const cell = (c) => {
+      if (!c) return blank;
+      const inner = `<span class="x-name">${esc(c.pad)}${esc(c.key)}<span class="x-val">${esc(c.val)}</span>${esc(c.tail)}</span>${c.tag ? `<span class="x-tag">${esc(c.tag)}</span>` : ""}`;
+      return `<div class="x-row x-jline${c.flag ? ` is-${c.flag}` : ""}" data-path="${esc(c.id)}" data-causes="">${btn(c, inner, `${c.pad}${c.key}${c.val}${c.tail}`.trim())}</div>`;
+    };
+    const item = (x) => (x.fold
+      ? `<li class="x-pair x-fold"><button type="button" class="x-row-btn" data-fold="${esc(x.fold)}" data-f="fold|${esc(x.fold)}"><span class="x-name">⋯ ${x.count} unchanged lines</span></button></li>`
+      : `<li class="x-pair">${cell(x.l)}${cell(x.r)}</li>`);
+    const docs = view.docs.map((d) => `<section class="x-doc" data-doc-path="${esc(d.path)}"><h3>${esc(d.path)}</h3><ul class="x-tree">${d.items.map(item).join("")}</ul></section>`).join("");
+    const same = view.unchanged.length ? `<p class="x-same">No differences: ${view.unchanged.map(esc).join(", ")}</p>` : "";
+    return `<div class="x-fig is-json is-sbs${turn}">${docs || `<p class="x-same">No differences.</p>`}${docs ? same : ""}${TIP}</div>`;
+  }
+  if (!view.changedFiles) return `<div class="x-fig is-sbs${turn}"><p class="x-same">No differences in the files.</p>${TIP}</div>`;
+  const cell = (n, flag) => {
+    if (!n) return blank;
+    const inner = `${n.conn}<span class="x-name">${esc(dirName(n))}</span>${n.note && !n.addr ? `<span class="x-lead"></span><span class="x-note">${esc(n.note)}</span>` : ""}`;
+    const cls = ["x-row", n.addr ? "is-addr" : "", n.broken.length ? "is-broken" : "", flag ? `is-${flag}` : ""].filter(Boolean).join(" ");
+    return `<div class="${cls}" data-path="${esc(n.id)}" data-causes="">${btn(n, inner)}</div>`;
+  };
+  const list = (pairs) => pairs.map((x) => `<li class="x-pair">${cell(x.l, x.flag)}${cell(x.r, x.flag)}</li>`).join("");
+  const { main, out } = view.files;
+  return `<div class="x-fig is-sbs${turn}"><div class="x-fig-body"><ul class="x-tree">${list(main)}</ul>${out.length ? `<ul class="x-tree x-tree-out">${list(out)}</ul>` : ""}</div>${TIP}</div>`;
 }
 
 function inlineMd(text) {
@@ -377,8 +560,8 @@ const pageOf = (file) => `${cfg.specPages}${file.replace(/\.md$/, "/")}`;
 // Only what the spec holds: section headings, rule IDs, severities, and
 // rule text. Each heading and ID links to the spec. A long list shows its
 // headings first, and each heading opens its rules.
-function rulesHtml(ids, broken = new Set()) {
-  const groups = groupRules(requirements, sections, ids);
+function rulesHtml(ids, broken = new Set(), b = { requirements, sections }) {
+  const groups = groupRules(b.requirements, b.sections, ids);
   const open = ids.length <= 4 ? " open" : "";
   return groups.map((g) => {
     const head = g.anchor ? `<a href="${esc(`${pageOf(g.file)}#${g.anchor}`)}" target="_blank" rel="noopener">${esc(g.title)}</a>` : esc(g.title || g.file.split("/").pop());
@@ -388,9 +571,11 @@ function rulesHtml(ids, broken = new Set()) {
 }
 
 function tipHtml(n) {
-  const broken = breaksOf(n.cids);
+  // While comparing, each row shows the rules of its own version.
+  const b = n.b || { requirements, sections, model };
+  const broken = breaksOf(n.cids, b.model);
   const doc = n.doc ? `<button type="button" class="x-act" data-doc="${esc(n.path)}">JSON</button>` : "";
-  return doc + rulesHtml(uniq([...n.rids, ...broken]), new Set(broken));
+  return doc + rulesHtml(uniq([...n.rids, ...broken]), new Set(broken), b);
 }
 
 let tipPath = null;
@@ -468,7 +653,7 @@ function drawLinks() {
 root.addEventListener("mouseover", (e) => {
   if (e.target.closest(".x-tip")) { clearTimeout(tipTimer); return; }
   clearTint();
-  const t = e.target.closest(".x-q, .x-row:not(.is-gone)");
+  const t = e.target.closest(".x-q, .x-row[data-path]:not(.is-gone)");
   if (!t) { if (tipPath !== null && tipPath !== pinned) hideTip(); return; }
   const tint = (sel) => root.querySelectorAll(sel).forEach((el) => el.classList.add("is-tint"));
   t.classList.add("is-tint");
@@ -480,6 +665,8 @@ root.addEventListener("mouseover", (e) => {
   }
   for (const k of t.dataset.causes.split(" ").filter(Boolean)) tint(`.x-q[data-key="${CSS.escape(k)}"]`);
   drawLinks();
+  // While comparing, the rules would cover the other pane. A click opens them.
+  if (view?.cmp) { if (tipPath !== null && tipPath !== pinned) hideTip(); return; }
   showTip(t.dataset.path);
 });
 root.addEventListener("mouseleave", () => { clearTint(); if (tipPath !== pinned) hideTip(); });
@@ -492,6 +679,11 @@ function setAnswer(name, value) {
 
 root.addEventListener("change", (e) => {
   const t = e.target;
+  if (t.matches("select[data-left], select[data-right]")) {
+    pick = { ...pick, [t.matches("[data-left]") ? "left" : "right"]: t.value };
+    openFolds = new Set(); pinned = null; tipPath = null;
+    writeHash(); load(); return;
+  }
   if (t.matches("select[data-pick]")) { before(); setAnswer(t.dataset.pick, t.value); writeHash(); render(); return; }
   if (t.matches("input[data-toggle]")) {
     const boxes = root.querySelectorAll(`input[data-toggle="${CSS.escape(t.dataset.toggle)}"]`);
@@ -528,6 +720,7 @@ root.addEventListener("click", (e) => {
     doc?.scrollIntoView({ block: "nearest" });
     return;
   }
+  if (t.dataset.fold !== undefined) { openFolds.add(t.dataset.fold); render(); return; }
   if (t.dataset.side) {
     if (side === t.dataset.side) return;
     side = t.dataset.side; flipped = true; pinned = null; tipPath = null;
@@ -550,7 +743,13 @@ window.addEventListener("keydown", (e) => {
   if (pinned !== null || tipPath !== null) { pinned = null; hideTip(true); }
 });
 
-window.addEventListener("hashchange", () => { readHash(); render(); });
+window.addEventListener("hashchange", () => {
+  const was = `${pick.left}|${pick.right}`;
+  readPick();
+  if (`${pick.left}|${pick.right}` !== was) { load(); return; }
+  readHash();
+  render();
+});
 
 function fit() {
   root.style.width = "";
@@ -565,7 +764,8 @@ function fit() {
     if (right - left > root.offsetWidth) root.style.width = `${right - left}px`;
     return;
   }
-  const width = Math.min(vw - 32, 1120);
+  // Two versions side by side need the room.
+  const width = Math.min(vw - 32, view?.cmp ? 1760 : 1120);
   root.style.width = `${width}px`;
   root.style.marginLeft = `${(vw - width) / 2 - left}px`;
 }

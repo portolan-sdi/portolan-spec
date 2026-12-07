@@ -7,8 +7,9 @@ The layout comes from YAML under `model/`. The rule links come from
 `applies_to` in `specs/portolan/requirements.yaml`. The model holds none.
 
 A user may ask: "If the spec changed like this, how would the layout
-change?" Edit the model to match, run the check, and tell the user which
-answers show the change.
+change?" Edit the model to match, run the check, and show the user the
+change side by side with the current spec. See [Compare a proposed
+change](#compare-a-proposed-change).
 
 ## Rule links
 
@@ -65,6 +66,57 @@ pnpm targets        # every target that a requirement can apply to
 The page reloads when a file changes. The URL holds the answers, so give
 the user a URL that shows your change, for example
 `/explorer/#host=s3&c=kind:vector,vector-layout:partitioned`.
+
+## Compare a proposed change
+
+The local page shows two versions of the spec side by side. The working
+tree holds the proposal. `--compare` names the version to compare it with:
+a git ref, or a folder with another checkout of this repository.
+
+1. Edit the spec, `specs/portolan/requirements.yaml`, and the model, as
+   the rest of this file describes. Give each new or changed requirement
+   its `applies_to`.
+2. Run `pnpm check` and `pnpm test`.
+3. Run `pnpm serve --compare origin/main`. Use the ref that the proposal
+   starts from.
+4. Give the user a URL with the answers that show the change. With no
+   `left` or `right` in the URL, the compared version is on the left and
+   the working tree is on the right.
+
+```sh
+pnpm serve --compare origin/main
+pnpm serve --compare "current=origin/main" \
+  --compare "shape A=../spec-shape-a" \
+  --compare "shape B=../spec-shape-b"
+```
+
+`label=` names a version. Without it, the label is the ref or the folder
+name. To compare two proposals with each other, put each one in its own
+worktree and name both folders. Two dropdowns above the figure pick the
+left and the right version. `left=<n>&right=<n>` in the URL holds the
+choice. `0` is the working tree, and `1` is the first `--compare`.
+`right=none` shows one version alone.
+
+What the page marks:
+
+- The JSON face compares values, not text. Key order, commas, and
+  brackets do not count. Links pair up by `rel`, and columns and keys by
+  `name`, so a change of order is not a change.
+- Red is only on the left. Green is only on the right. Red beside green is
+  a changed value. Hatching is a side with nothing on that line.
+- Blue is an object that moved, such as an asset that became a link. The
+  two sides pair up, and only their fields that differ carry a mark. A
+  short line marks the old place. The match is a guess from the fields
+  that both objects share. Two objects that share little stay apart.
+- Unchanged runs fold, and a click opens them. A document with no
+  difference shows only in a list below the others.
+- The Files face pairs files by path. A file on both sides carries no
+  mark. A rule that one side breaks shows in red on that side only.
+- A click on a line opens the rules of that line's version. Pointing does
+  not open them, so that they do not cover the other side.
+
+The page compares the catalogs that the two models produce. It does not
+compare the spec text. Use `git diff` for the text.
 
 ## Rules for edits
 

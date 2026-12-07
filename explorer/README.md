@@ -26,8 +26,22 @@ pnpm test
 
 `pnpm check` validates the model against
 `specs/portolan/requirements.yaml` and the Portolan JSON schema.
-`pnpm test` runs the engine tests. `pnpm targets` lists what a
-requirement can apply to.
+`pnpm test` runs the engine, diff, and server tests. `pnpm targets`
+lists what a requirement can apply to.
+
+## Compare a proposed change
+
+Clone the repository and change the spec in your working tree, or ask an
+agent to do it. Then show your version beside the one it starts from:
+
+```sh
+pnpm serve --compare origin/main
+```
+
+The page shows the two catalogs side by side and marks only what
+differs. `--compare` takes a git ref or a folder with another checkout,
+and it can repeat. Two dropdowns pick the versions. The website has no
+compare mode. It runs only on a local server.
 
 ## Change it
 

@@ -168,6 +168,47 @@
 #explorer .x-row.is-gone { overflow: hidden; animation: x-gone 1.8s ease-in forwards; }
 #explorer .x-row.is-gone .x-name, #explorer .x-row.is-gone .x-note { text-decoration: line-through; color: var(--x-ink-3); }
 @keyframes x-gone { 0%, 55% { height: 28px; opacity: 0.7; } 100% { height: 0; opacity: 0; } }
+
+/* ---------------------------------------------------------------- compare */
+/* Two versions side by side. Red: only the left has it. Green: only the
+   right has it. Red beside green: the value differs, and the value itself
+   is darker. Blue: the same thing in another place. Hatching: that side
+   has nothing on this line. */
+#explorer .x-faces { align-items: center; }
+#explorer .x-pick { display: flex; align-items: center; gap: 8px; margin-right: auto; min-width: 0; }
+#explorer .x-pick > span { font-size: 13px; color: var(--x-ink-3); }
+#explorer .x-pick select {
+  height: 30px; max-width: 320px; padding: 0 30px 0 10px; font-size: 13px; font-weight: 600; line-height: 28px;
+  color: var(--x-ink); background-color: var(--x-paper); border: 1px solid var(--x-line-soft);
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2316170f'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#explorer .x-pick select:hover { border-color: var(--x-ink); }
+#explorer .x-faces .x-face { align-self: flex-end; }
+#explorer .x-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#explorer .x-pair > .x-row { min-width: 0; overflow: hidden; }
+#explorer .x-pair > .x-row + .x-row { border-left: 1px solid var(--x-line-soft); }
+#explorer .x-pair .x-row-btn { min-width: 0; }
+#explorer .x-pair .x-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#explorer .is-sbs .x-doc, #explorer .is-sbs .x-fig-body { overflow-x: visible; }
+#explorer .x-blank { background: repeating-linear-gradient(135deg, var(--x-bg-soft) 0 5px, var(--x-paper) 5px 10px); }
+#explorer .x-pair > .is-del, #explorer .x-pair > .is-chg:first-child { background: #fbe8e6; }
+#explorer .x-pair > .is-add, #explorer .x-pair > .is-chg:last-child { background: #e3f3e6; }
+#explorer .x-pair > .is-move { background: var(--x-tint); }
+#explorer .x-pair > .is-del .x-name, #explorer .x-pair > .is-chg:first-child .x-name { color: #8f1f18; }
+#explorer .x-pair > .is-add .x-name, #explorer .x-pair > .is-chg:last-child .x-name { color: #1d6b32; }
+#explorer .x-pair > .is-chg:first-child .x-val { background: #f4c4bf; }
+#explorer .x-pair > .is-chg:last-child .x-val { background: #b9e2c1; }
+#explorer .x-pair button.x-row-btn:hover { background: rgba(22, 23, 15, 0.05); }
+#explorer .x-tag { flex: none; align-self: center; margin-left: 12px; font-size: 11.5px; font-weight: 600; color: var(--x-blue-ink); white-space: nowrap; }
+#explorer .x-pair.x-fold { grid-template-columns: minmax(0, 1fr); }
+#explorer .x-fold .x-row-btn { background: var(--x-bg-soft); }
+#explorer .x-fold .x-name { font-family: var(--x-sans); color: var(--x-blue-ink); }
+#explorer .x-same { padding: 12px; font-size: 13px; color: var(--x-ink-3); }
+#explorer .x-doc + .x-same { border-top: 1px solid var(--x-line-soft); }
+
 @media (prefers-reduced-motion: reduce) {
   #explorer .x-row.is-new .x-row-btn { animation: none; }
   #explorer .x-row.is-gone { display: none; }
