@@ -38,10 +38,24 @@ jobs:
           CHANGED=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files" \
             --paginate --jq '.[].filename')
 
-          if ! grep -qE '^(specs/|stac/)' <<< "$CHANGED"; then
+          # The npm manifest, lockfiles, and tool config under stac/ only
+          # run the profile tests. They hold no normative content, so a
+          # change to them alone (for example a Renovate bump) needs no
+          # companion PR. A profile version bump in stac/package.json
+          # must also change stac/json-schema/schema.json (check-version.js
+          # enforces this), so a release still goes through the check.
+          TOOLING='^stac/(package\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|yarn\.lock|\.npmrc|\.nvmrc|\.node-version|\.gitignore|\.remarkrc\.yaml)$'
+
+          NORMATIVE=$(grep -vE "$TOOLING" <<< "$CHANGED" \
+            | grep -E '^(specs/|stac/)' || true)
+
+          if [ -z "$NORMATIVE" ]; then
             echo "No normative paths changed; companion PR not required."
             exit 0
           fi
+
+          echo "Normative paths changed:"
+          echo "$NORMATIVE"
 
           LABELS=$(gh pr view "$PR_NUMBER" --repo "$REPO" \
             --json labels --jq '.labels[].name')
