@@ -31,7 +31,7 @@ The gate is errors and warnings. rashid's own exit code fires on errors only, an
 a warning is a real defect in a reference example. The one accepted warning is
 PTL-DAT-020 on the Natural Earth columns that the source does not describe. Infos are advisory and do not
 fail the run. The reference catalog reports eight PTL-PRO-002 infos, which are
-expected and terminal, see examples/tools/CLAUDE.md.
+expected and terminal, see examples/tools/AGENTS.md.
 
 Usage::
 

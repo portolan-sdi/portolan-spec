@@ -9,7 +9,7 @@ name: Catalog Upstream
 # servers, so a merge would be blocked by a source being briefly unreachable,
 # which says nothing about the PR. Weekly catches drift just as well. The
 # committed bytes are still checked on every PR, offline, by
-# examples-checks.yaml.
+# spec-checks.yaml.
 #
 # A failure opens an issue rather than going unread in a scheduled run nobody
 # watches, and comments on the existing one instead of filing a duplicate.
@@ -35,7 +35,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Exact version, setup-uv has no floating v9 tag. See examples-checks.yaml.
+      # Exact version, setup-uv has no floating v9 tag. See spec-checks.yaml.
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true

@@ -1,0 +1,60 @@
+name: Spec checks
+
+# Keep these checks unfiltered so the job reports on every PR. Upstream
+# network checks stay in catalog-upstream.yaml; the PR metadata gate stays
+# in companion-pr.yaml.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Spec checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        id: checkout
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        id: uv
+        with:
+          enable-cache: true
+          # Cache keys follow the scripts' PEP 723 dependency headers.
+          cache-dependency-glob: |
+            examples/tools/**/*.py
+            specs/tools/check_requirements.py
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        id: node
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        with:
+          node-version: lts/*
+
+      # A failed check or unrelated setup must not hide the other results.
+      # Each check still needs its own tool setup to succeed.
+      - name: Check reference catalog examples
+        if: ${{ always() && !cancelled() && steps.uv.outcome == 'success' }}
+        run: uv run examples/tools/tests/run_all.py
+
+      - name: Check requirements manifest
+        if: ${{ always() && !cancelled() && steps.uv.outcome == 'success' }}
+        run: uv run specs/tools/check_requirements.py
+
+      - name: Test STAC profile
+        if: ${{ always() && !cancelled() && steps.node.outcome == 'success' }}
+        working-directory: stac
+        run: |
+          npm install
+          npm test
