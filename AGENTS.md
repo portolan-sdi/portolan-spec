@@ -27,3 +27,22 @@ Files between `ops-sync` markers are synced from [portolan-ops](https://github.c
 
 One canonical home per fact. If a value like a color, URL, or policy line exists in portolan-ops, link to it rather than copying it.
 <!-- ops-sync:end -->
+
+## This repository
+
+Read [examples/tools/AGENTS.md](examples/tools/AGENTS.md) before changing the
+reference catalog generator or its committed catalogs.
+
+Before parallel work adds requirements, assign each stream its own range of
+PORTO requirement IDs. Keep those ranges separate across worktrees and PRs.
+
+## Spec prose
+
+- State the reason before the rule.
+- Write a requirement's meaning, then its PORTO ID in parentheses.
+- An example must not use the term it defines.
+- Use concrete relationships: "the link points to", rather than "the href holds".
+- When asked for proposed spec text, give the exact text in a quote block first,
+  then one sentence of rationale.
+- Before claiming what clients or storage providers can or cannot do, check the
+  provider's real docs or a test. Cite that evidence in the reply.

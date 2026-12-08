@@ -19,7 +19,7 @@ name: Publish Catalogs
 # hold the rashid pin that the validation gate reads.
 #
 # The target is the portolan-mirrors/portolan-spec-examples product on Source
-# Cooperative. See examples/tools/CLAUDE.md.
+# Cooperative. See examples/tools/AGENTS.md.
 #
 #   push to main or master  -> portolan-mirrors/portolan-spec-examples/<catalog id>/main/
 #   push to any other branch -> .../<catalog id>/branches/<slug>/
@@ -123,7 +123,7 @@ jobs:
     needs: discover
     # A pull request from a fork gets no OIDC token, so the job would run the
     # validation and then fail at the sign-in. Skip it instead. Everything
-    # that validates a fork's change still runs in examples-checks.yaml, which
+    # that validates a fork's change still runs in spec-checks.yaml, which
     # needs no credentials.
     if: >-
       github.event_name != 'pull_request' ||
