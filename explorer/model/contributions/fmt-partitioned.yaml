@@ -1,0 +1,95 @@
+# formats.md: Vector, Partitioned Collections. A large vector dataset split
+# into many GeoParquet files with one schema, read through partition:glob.
+
+contributions:
+  - id: partitioned-collection
+    title: partition:scheme, partition:keys, and partition:glob on the collection
+    when: {kind: vector, vector-layout: partitioned}
+    files:
+      - path: "{data_dir}/"
+        note: partition files under one listable prefix
+    stac:
+      collection:
+        stac_extensions:
+          - https://schemas.portolan-sdi.org/incubating/partition/v1.0.0/schema.json
+        description: >-
+          {collection_title}, split into GeoParquet files that share one
+          schema. Read all partitions at once with the glob
+          `{partition_glob}`.
+        partition:glob: "{partition_glob}"
+  - id: partitioned-https-server
+    title: A plain web server cannot serve a listable glob
+    when: {vector-layout: partitioned, host: https-server}
+    breaks:
+      - PORTO-FMT-064
+      - PORTO-FMT-075
+  - id: partitioned-s3-compatible
+    title: storage:schemes for an S3-compatible service
+    when: {vector-layout: partitioned, host: s3-compatible}
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/storage/v2.0.0/schema.json
+        storage:schemes:
+          partitions:
+            type: custom-s3
+            platform: "{s3_endpoint}"
+            bucket: "{s3_bucket}"
+            title: S3-compatible bucket that holds the partition files
+  - id: partition-spatial-cell
+    title: Partitions by H3 cell, one hive folder per cell
+    when: {vector-layout: partitioned, partition-scheme: spatial-cell}
+    files:
+      - path: "{data_dir}/h3_r3=<cell>/part-0.parquet"
+        note: GeoParquet · the folder names the H3 cell
+    stac:
+      collection:
+        partition:scheme: hive
+        partition:strategy: h3
+        partition:keys:
+          - name: h3_r3
+            type: string
+            description: H3 cell at resolution 3 that holds the building's centroid.
+  - id: partition-named-region
+    title: Partitions by named region, one folder per region
+    when: {vector-layout: partitioned, partition-scheme: named-region}
+    files:
+      - path: "{data_dir}/<region>/part-0.parquet"
+        note: GeoParquet · one folder per region
+    stac:
+      collection:
+        partition:scheme: directory
+        partition:strategy: attribute
+        partition:file_count: 8
+        partition:keys:
+          - name: region
+            type: string
+            description: Region name, one folder per region.
+      item:
+        stac_extensions:
+          - https://stac-extensions.github.io/table/v1.2.0/schema.json
+        properties:
+          table:columns:
+            - name: "{id_column}"
+              type: string
+              description: "{id_column_description}"
+            - name: "{name_column}"
+              type: string
+              description: "{name_column_description}"
+            - name: geometry
+              type: binary
+              description: "{geometry_description}"
+  - id: partition-other-key
+    title: Partitions by year, one hive folder per year
+    when: {vector-layout: partitioned, partition-scheme: other}
+    files:
+      - path: "{data_dir}/year=<year>/part-0.parquet"
+        note: GeoParquet · 2024
+    stac:
+      collection:
+        partition:scheme: hive
+        partition:strategy: temporal
+        partition:keys:
+          - name: year
+            type: int32
+            description: Year the cadastre recorded the building.

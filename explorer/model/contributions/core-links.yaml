@@ -1,0 +1,83 @@
+# core.md: Links, Alternate-Language Trees. Structural links for the
+# collection, the root self link, link resolution, and one metadata tree
+# per language.
+
+contributions:
+  - id: structural-links
+    title: Root, parent, child, and item links, each typed
+    stac:
+      collection:
+        links:
+          - rel: root
+            href: "{to_root}catalog.json"
+            type: application/json
+          - rel: parent
+            href: ../catalog.json
+            type: application/json
+
+  - id: root-self-link
+    title: An absolute self link on the root catalog
+    stac:
+      catalog:
+        links:
+          - rel: self
+            href: "{https_base}/catalog.json"
+            type: application/json
+  - id: language-trees
+    title: One metadata tree per language, joined by alternate links
+    when: {languages: several}
+    files:
+      - path: es/
+        note: Spanish tree · same IDs, its own root
+      - path: es/catalog.json
+        note: translated root · no parent link
+        fixed: true
+      - path: es/AGENTS.md
+        note: may stay in English
+        fixed: true
+      - path: es/README.md
+        note: translated
+        fixed: true
+      - path: es/{collection_dir}/collection.json
+        note: same collection ID · alternate to the English collection
+        fixed: true
+      - path: es/{collection_dir}/AGENTS.md
+        fixed: true
+      - path: es/{collection_dir}/README.md
+        fixed: true
+    stac:
+      catalog:
+        stac_extensions:
+          - https://stac-extensions.github.io/language/v1.0.0/schema.json
+        language: {code: en, name: English}
+        languages:
+          - {code: es, name: Español, alternate: Spanish}
+        links:
+          - rel: alternate
+            href: ./es/catalog.json
+            type: application/json
+            title: Spanish
+            hreflang: es
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/language/v1.0.0/schema.json
+        language: {code: en, name: English}
+        languages:
+          - {code: es, name: Español, alternate: Spanish}
+        links:
+          - rel: alternate
+            href: "{to_root}es/{collection_dir}/collection.json"
+            type: application/json
+            title: Spanish
+            hreflang: es
+  - id: language-trees-nested
+    title: Sub-catalogs repeat in the translated tree
+    when: {languages: several, catalog-shape: [nested, many]}
+    files:
+      - path: es/{theme}/catalog.json
+        note: translated sub-catalog
+        fixed: true
+      - path: es/{theme}/AGENTS.md
+        fixed: true
+      - path: es/{theme}/README.md
+        fixed: true

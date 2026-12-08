@@ -1,0 +1,107 @@
+# core.md: Single-File Collections, Raster Collections, Items, Temporal
+# Metadata. Items exist for several distinct vector files, raster scenes,
+# and partitions cut by named region. The formats files define the item
+# data asset's href, type, and roles; this file adds the item itself.
+
+contributions:
+  # ------------------------------------------------------------ no items
+  - id: item-structure
+    title: One folder and one item JSON per data file
+    when:
+      any:
+        - {vector-layout: items}
+        - {raster-layout: scenes}
+        - {partition-scheme: named-region}
+    files:
+      - path: "{collection_dir}/{item}/"
+        note: one folder per item
+      - path: "{collection_dir}/{item}/{item}.json"
+        note: STAC item · rel item from collection.json
+    stac:
+      collection:
+        links:
+          - rel: item
+            href: ./{item}/{item}.json
+            type: application/geo+json
+            title: "{item_title}"
+      item:
+        type: Feature
+        stac_version: 1.1.0
+        id: "{item}"
+        collection: "{collection_id}"
+        geometry: "{item_geometry}"
+        bbox: "{item_bbox}"
+        links:
+          - rel: root
+            href: ../{to_root}catalog.json
+            type: application/json
+          - rel: parent
+            href: ../collection.json
+            type: application/json
+          - rel: collection
+            href: ../collection.json
+            type: application/json
+        assets:
+          data:
+            title: "{item_title}"
+            description: The data file for this item.
+  - id: item-period
+    title: Each distinct file covers one period
+    when: {vector-layout: items}
+    stac:
+      item:
+        properties:
+          title: "{item_title}"
+          datetime:
+          start_datetime: "2024-01-01T00:00:00Z"
+          end_datetime: "2024-12-31T23:59:59Z"
+  - id: raster-scene-items
+    title: Each scene is an item with its own footprint and time
+    when: {raster-layout: scenes}
+    stac:
+      item:
+        properties:
+          title: "{item_title}"
+          datetime: "{scene_datetime}"
+  - id: partition-items
+    title: Each named-region partition is an item
+    when: {partition-scheme: named-region}
+    files:
+      - path: "{collection_dir}/{item}/{item}.json"
+        note: STAC item · the partition folder doubles as the item folder
+    stac:
+      item:
+        properties:
+          title: "{item_title}"
+          datetime: "2024-06-30T00:00:00Z"
+        assets:
+          data:
+            type: application/vnd.apache.parquet
+            roles: [data]
+  - id: partition-item-href-local
+    title: A partition item's data sits beside its JSON
+    when:
+      all:
+        - {partition-scheme: named-region}
+        - not: {host: [source-coop, pages-plus-bucket]}
+        - not: {source-format: native}
+    stac:
+      item:
+        assets:
+          data:
+            href: ./{item_file}
+
+  - id: partition-item-href-absolute
+    title: A partition item's data is at an absolute URL
+    when:
+      all:
+        - {partition-scheme: named-region}
+        - any:
+            - {host: [source-coop, pages-plus-bucket]}
+            - {source-format: native}
+    stac:
+      item:
+        assets:
+          data:
+            href: "{data_href}/{item}/{item_file}"
+

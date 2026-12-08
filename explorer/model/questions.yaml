@@ -1,0 +1,285 @@
+# The questions that describe a catalog. Questions with `scope: catalog`
+# are asked once for the whole catalog. The rest are asked once for each
+# dataset (collection) in it. A `when` condition may only read questions
+# that come earlier. See ../AGENTS.md for the condition syntax.
+#
+# kind: one   one answer, stored as the option ID
+# kind: many  any number of answers, stored as a list ([] = none)
+# default     the answer used until the user picks one
+# status: incubating marks an option from specs/incubating/.
+
+# Groups set the order of the questions on the page.
+groups:
+  - id: data
+    title: The data
+  - id: source
+    title: Where it comes from
+  - id: publishing
+    title: Where you publish it
+  - id: structure
+    title: How the catalog is organized
+  - id: details
+    title: Details
+
+questions:
+  # ------------------------------------------------------------ the catalog
+  - id: host
+    group: publishing
+    text: Where do you publish it?
+    scope: catalog
+    kind: one
+    default: s3
+    options:
+      - id: s3
+        label: Amazon S3
+        hint: Data and metadata in one bucket
+      - id: s3-compatible
+        label: An S3-compatible service
+        hint: Cloudflare R2, MinIO, Ceph
+      - id: source-coop
+        label: Source Cooperative
+        hint: data.source.coop over https, with s3:// access
+      - id: https-server
+        label: A plain web server
+        hint: https only, no bucket listing
+      - id: pages-plus-bucket
+        label: GitHub Pages for metadata, a bucket for data
+        hint: The STAC JSON and Markdown on Pages, the files in a bucket
+  - id: catalog-shape
+    group: structure
+    text: How many collections does the catalog hold?
+    scope: catalog
+    kind: one
+    default: single
+    options:
+      - id: single
+        label: One collection
+      - id: nested
+        label: A few, grouped by theme
+        hint: Sub-catalogs such as boundaries/ and imagery/
+      - id: many
+        label: Twenty or more
+        hint: Too many to list as direct children of one catalog
+  - id: languages
+    group: structure
+    text: In how many languages do you publish the metadata?
+    scope: catalog
+    kind: one
+    default: one
+    options:
+      - id: one
+        label: One
+      - id: several
+        label: Several
+        hint: One metadata tree for each language
+  - id: logo
+    group: details
+    text: Does the catalog have a logo?
+    scope: catalog
+    kind: one
+    default: "no"
+    options:
+      - id: "no"
+        label: "No"
+      - id: "yes"
+        label: "Yes"
+  # ------------------------------------------------------------ each dataset
+  - id: kind
+    group: data
+    text: What kind of data is it?
+    kind: one
+    default: vector
+    options:
+      - id: vector
+        label: Vector
+        hint: Points, lines, or polygons
+      - id: raster
+        label: Raster
+        hint: Imagery, elevation, land cover, or other gridded data
+      - id: tabular
+        label: Table with no geometry
+        hint: Statistics by country, a price series
+      - id: point-cloud
+        label: Point cloud
+        hint: LiDAR and similar
+      - id: zarr
+        label: Multidimensional array (Zarr)
+        hint: Climate model output, forecasts, data cubes
+        status: incubating
+
+  - id: vector-layout
+    group: data
+    text: How is the vector data split into files?
+    when: {kind: vector}
+    kind: one
+    default: one
+    options:
+      - id: one
+        label: One file
+        hint: A size you can download and handle
+      - id: partitioned
+        label: Partitioned
+        hint: Very large, split into many files with the same schema
+      - id: items
+        label: Several distinct files
+        hint: Different files that each mean something, such as one per year
+
+  - id: partition-scheme
+    group: data
+    text: How are the partitions cut?
+    when: {vector-layout: partitioned}
+    kind: one
+    default: named-region
+    options:
+      - id: spatial-cell
+        label: By spatial cell
+        hint: H3, S2, quadkey, KD-tree, or A5 cells
+      - id: named-region
+        label: By named region
+        hint: One file per country or region
+      - id: other
+        label: By another key
+        hint: A Hilbert range, a time period, or a category
+
+  - id: raster-layout
+    group: data
+    text: One image, or many scenes?
+    when: {kind: raster}
+    kind: one
+    default: one
+    options:
+      - id: one
+        label: One image
+        hint: A single COG
+      - id: scenes
+        label: Many scenes
+        hint: Tiles or acquisitions that each have their own footprint
+
+  - id: raster-type
+    group: data
+    text: What do the pixel values mean?
+    when: {kind: raster}
+    kind: one
+    default: continuous
+    options:
+      - id: continuous
+        label: Measurements
+        hint: Elevation, temperature, reflectance in one or more bands
+      - id: classified
+        label: Categories
+        hint: Land cover classes, a mask
+      - id: imagery
+        label: Imagery
+        hint: Aerial or satellite photos meant to be looked at
+
+  - id: overview
+    group: data
+    text: Do the scenes together cover a much larger area than one scene?
+    when: {raster-layout: scenes}
+    kind: one
+    default: no
+    options:
+      - id: "no"
+        label: "No"
+      - id: one-period
+        label: Yes, one time period
+      - id: several-periods
+        label: Yes, several time periods
+
+  - id: drawable
+    group: data
+    text: Can a browser draw it straight from the data file?
+    hint: >-
+      A small, simple GeoParquet can be drawn directly. So can a COG with a
+      color table, or one band that a client colors at draw time.
+    when: {kind: [vector, raster]}
+    kind: one
+    default: "no"
+    options:
+      - id: "yes"
+        label: "Yes"
+        hint: Small or already display-ready
+      - id: "no"
+        label: "No"
+        hint: Too large, or not display-ready
+
+  # ------------------------------------------------------------ where it comes from
+  - id: origin
+    group: source
+    text: Did your organization create the data?
+    kind: one
+    default: official
+    options:
+      - id: official
+        label: "Yes"
+        hint: An official catalog
+      - id: mirror
+        label: No, we copy it from somewhere else
+        hint: A mirror
+
+  - id: source-stac
+    group: source
+    text: Does the source publish its own STAC catalog?
+    when: {origin: mirror}
+    kind: one
+    default: "no"
+    options:
+      - id: "yes"
+        label: "Yes"
+      - id: "no"
+        label: "No"
+
+  - id: source-format
+    group: source
+    text: Is the source already in a cloud-native format?
+    when: {origin: mirror}
+    kind: one
+    default: convert
+    options:
+      - id: convert
+        label: No, we convert it from a service
+        hint: An API, a WFS, or an ArcGIS service with no file to link
+      - id: convert-file
+        label: No, we convert a file the source offers for download
+        hint: Shapefile, CSV, or GeoTIFF that a source asset can point to
+      - id: native
+        label: Yes, we point at the upstream files
+        hint: The data assets link to the source's own GeoParquet or COG
+
+  # ------------------------------------------------------------ more forms of the same data
+  - id: serializations
+    group: data
+    text: Do you publish the data in other forms too?
+    hint: Pick any that apply, or none.
+    when: {kind: [vector, raster, tabular]}
+    kind: many
+    default: []
+    options:
+      - id: analysis-partitioned
+        label: A partitioned table for analysis
+        hint: For example, an H3 hex table beside the GeoParquet
+      - id: legacy-alternate
+        label: A non-cloud-native copy
+        hint: A CSV or Shapefile beside the cloud-native file
+      - id: split-attributes
+        label: Geometry and attributes in separate files
+        hint: A join is needed to put them together
+
+  - id: extras
+    group: details
+    text: Does any of this apply?
+    hint: Pick any that apply, or none.
+    kind: many
+    default: []
+    options:
+      - id: several-styles
+        label: More than one map style
+      - id: license-other
+        label: A license with no SPDX ID
+      - id: versioned
+        label: The dataset has versions or editions
+      - id: coded-variables
+        label: Many coded variables
+        hint: Census-style tables with codebooks
+      - id: iso-metadata
+        label: Existing ISO 19115 or other formal metadata

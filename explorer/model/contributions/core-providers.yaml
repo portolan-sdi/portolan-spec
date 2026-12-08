@@ -1,0 +1,26 @@
+# core.md: Providers. Whether a catalog is official or a mirror is derived
+# from these entries (see Source Provenance), so the origin answer decides
+# them.
+
+contributions:
+  - id: providers-official
+    title: One organization is both producer and host
+    when: {origin: official}
+    stac:
+      collection:
+        providers:
+          - name: "{producer}"
+            roles: [producer, licensor, host]
+            url: "{producer_url}"
+  - id: providers-mirror
+    title: The source is the producer; your organization is the host
+    when: {origin: mirror}
+    stac:
+      collection:
+        providers:
+          - name: "{producer}"
+            roles: [producer, licensor]
+            url: "{producer_url}"
+          - name: "{host_name}"
+            roles: [processor, host]
+            url: "{host_url}"

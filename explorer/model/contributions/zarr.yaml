@@ -1,0 +1,91 @@
+# specs/incubating/zarr.md: the draft Zarr profile. Its PORTO-ZARR IDs are
+# incubating, so no coverage is enforced, and none is part of the
+# conformance surface yet.
+#
+# The example is an ERA5-like store with two variables on a 0.25° global
+# grid (1440 by 721), chunked 512 by 512 with one timestep per chunk. Level 0
+# needs 3 by 2 = 6 chunks, more than 4, so the store has a pyramid. Level 1
+# (720 by 361) fits in 2 chunks.
+
+contributions:
+  - id: zarr-store
+    title: A Zarr v3 store with the spatial, proj, and multiscales conventions
+    when: {kind: zarr}
+    files:
+      - path: "{data_dir}/{collection}.zarr/"
+        note: Zarr v3 store · data
+      - path: "{data_dir}/{collection}.zarr/zarr.json"
+        note: root group · zarr_conventions, multiscales layout, proj:code
+        fixed: true
+      - path: "{data_dir}/{collection}.zarr/0/zarr.json"
+        note: level 0, 1440 × 721
+        fixed: true
+      - path: "{data_dir}/{collection}.zarr/0/t2m/zarr.json"
+        note: array (time, y, x) · spatial:transform
+        fixed: true
+      - path: "{data_dir}/{collection}.zarr/0/t2m/c/"
+        note: chunks c/<time>/<y>/<x>, each 1 × 512 × 512
+      - path: "{data_dir}/{collection}.zarr/0/tp/zarr.json"
+        note: array (time, y, x)
+        fixed: true
+      - path: "{data_dir}/{collection}.zarr/1/zarr.json"
+        note: level 1, 720 × 361 · fits in 2 chunks
+        fixed: true
+      - path: "{data_dir}/{collection}.zarr/1/t2m/zarr.json"
+        fixed: true
+      - path: "{data_dir}/{collection}.zarr/1/tp/zarr.json"
+        fixed: true
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/datacube/v2.2.0/schema.json
+        cube:dimensions:
+          time:
+            type: temporal
+            extent: ["2024-01-01T00:00:00Z", "2024-12-31T23:00:00Z"]
+            step: PT1H
+          y:
+            type: spatial
+            axis: y
+            extent: [-90, 90]
+            step: -0.25
+            reference_system: 4326
+          x:
+            type: spatial
+            axis: x
+            extent: [-180, 179.75]
+            step: 0.25
+            reference_system: 4326
+        cube:variables:
+          t2m:
+            dimensions: [time, y, x]
+            type: data
+            unit: K
+            description: Air temperature 2 m above the surface.
+          tp:
+            dimensions: [time, y, x]
+            type: data
+            unit: m
+            description: Total precipitation accumulated over the hour, as depth of water.
+        assets:
+          data:
+            href: "{data_href}/{collection}.zarr"
+            type: application/vnd.zarr; version=3
+            title: "{collection_title} (Zarr)"
+            description: >-
+              Zarr v3 store with a two-level pyramid. Each chunk holds one
+              hour at 512 by 512 cells.
+            roles: [data]
+            file:size: 96636764160
+            bands:
+              - name: t2m
+                data_type: float32
+                nodata: nan
+                unit: K
+                statistics: {minimum: 184.6, maximum: 331.2}
+              - name: tp
+                data_type: float32
+                nodata: nan
+                unit: m
+                statistics: {minimum: 0, maximum: 0.0874}
+

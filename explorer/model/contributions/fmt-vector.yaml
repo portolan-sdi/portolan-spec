@@ -1,0 +1,77 @@
+# formats.md: Vector, Parquet. GeoParquet rules, table:columns, and the
+# data asset of a single-file or multi-item vector collection.
+
+contributions:
+
+  - id: vector-geoparquet
+    title: One GeoParquet file as the collection's `data` asset
+    when: {kind: vector, vector-layout: one}
+    files:
+      - path: "{data_dir}/{collection}.parquet"
+        note: GeoParquet · data
+    stac:
+      collection:
+        assets:
+          data:
+            href: "{data_href}/{collection}.parquet"
+            type: application/vnd.apache.parquet
+            title: "{collection_title} (GeoParquet)"
+            description: >-
+              GeoParquet 1.1, zstd-compressed, spatially ordered, with a bbox
+              covering column and per-row-group statistics.
+            roles: [data]
+  - id: vector-table-columns
+    title: table:columns on the collection
+    when:
+      all:
+        - {vector-layout: [one, partitioned]}
+        - {not: {serializations: split-attributes}}
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/table/v1.2.0/schema.json
+        table:columns:
+          - name: "{id_column}"
+            type: string
+            description: "{id_column_description}"
+          - name: "{name_column}"
+            type: string
+            description: "{name_column_description}"
+          - name: geometry
+            type: binary
+            description: "{geometry_description}"
+
+  - id: vector-items
+    title: Several distinct GeoParquet files, one per item
+    when: {kind: vector, vector-layout: items}
+    files:
+      - path: "{data_dir}/{item}/{item_file}"
+        note: GeoParquet · item data
+    stac:
+      item:
+        stac_extensions:
+          - https://stac-extensions.github.io/table/v1.2.0/schema.json
+        properties:
+          table:columns:
+            - name: "{id_column}"
+              type: string
+              description: "{id_column_description}"
+            - name: "{name_column}"
+              type: string
+              description: "{name_column_description}"
+            - name: geometry
+              type: binary
+              description: "{geometry_description}"
+        assets:
+          data:
+            href: "{item_data_href}/{item_file}"
+            type: application/vnd.apache.parquet
+            title: "{item_title} (GeoParquet)"
+            roles: [data]
+            file:size: 41943040
+            file:checksum: "1220c9e2a5d8b1f4c7e0a3d6b9f2c5e8a1d4b7f0c3e6a9d2b5f8c1e4a7d0b3f6c9e2"
+  - id: vector-mirror-columns
+    title: A mirror without column descriptions says so in its README
+    when: {kind: [vector, tabular], origin: mirror}
+    files:
+      - path: "{collection_dir}/README.md"

@@ -1,0 +1,37 @@
+# core.md: Source Provenance. A mirror links back to its source with via
+# (and canonical when the source has STAC), and a sync sets `updated`.
+
+contributions:
+  - id: provenance-mirror
+    title: A via link to the source's web page, and updated on each sync
+    when: {origin: mirror}
+    stac:
+      catalog:
+        updated: "{sync_time}"
+      collection:
+        updated: "{sync_time}"
+        links:
+          - rel: via
+            href: "{source_page}"
+            type: text/html
+            title: "{producer}: {collection_title}"
+  - id: provenance-service
+    title: A second via link to the service the data came from
+    when: {source-format: convert}
+    stac:
+      collection:
+        links:
+          - rel: via
+            href: "{source_service}"
+            type: application/json
+            title: "{producer}: feature service"
+  - id: provenance-canonical
+    title: A canonical link to the source's own STAC catalog
+    when: {source-stac: "yes"}
+    stac:
+      collection:
+        links:
+          - rel: canonical
+            href: "{source_stac}"
+            type: application/json
+            title: "{producer} STAC catalog"

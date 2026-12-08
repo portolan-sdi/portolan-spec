@@ -1,0 +1,112 @@
+# core.md: Assets. The formats files define each data asset's href, type,
+# and roles under the key `data`. This file adds what core asks of every
+# asset: a title and description, file:size and file:checksum, and the
+# alternate URLs that the host answer makes available.
+
+contributions:
+  - id: data-asset-title
+    title: The collection data asset carries a title and description
+    when:
+      any:
+        - {vector-layout: one}
+        - {raster-layout: one}
+        - {kind: [tabular, point-cloud]}
+    stac:
+      collection:
+        assets:
+          data:
+            title: "{collection_title}"
+            description: The primary data file for this collection.
+
+  # ------------------------------------------------------------ file:size and file:checksum
+  - id: checksum-collection-data
+    title: file:size and a multihash file:checksum on the data asset
+    when:
+      all:
+        - any:
+            - {vector-layout: one}
+            - {raster-layout: one}
+            - {kind: [tabular, point-cloud]}
+        - not: {source-format: native}
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/file/v2.1.0/schema.json
+        assets:
+          data:
+            "file:size": 48211576
+            "file:checksum": "1220b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"
+  - id: checksum-item-data
+    title: file:size and a multihash file:checksum on each item's data asset
+    when:
+      all:
+        - any:
+            - {vector-layout: items}
+            - {raster-layout: scenes}
+            - {partition-scheme: named-region}
+        - not: {source-format: native}
+    stac:
+      item:
+        stac_extensions:
+          - https://stac-extensions.github.io/file/v2.1.0/schema.json
+        assets:
+          data:
+            "file:size": 9418237
+            "file:checksum": "12207d865e959b2466918c9863afca942d0fb89d7c9ac0c99bafc3749504ded97730"
+
+  - id: asset-https-href
+    title: Asset hrefs are relative or https
+    files:
+      - path: "{https_base}/"
+        note: public address
+  - id: bucket-alternate-address
+    title: The bucket URL of the same files is the asset alternate
+    when:
+      all:
+        - {host: [s3, s3-compatible, source-coop]}
+        - not: {source-format: native}
+    files:
+      - path: "{s3_base}/"
+        note: bucket address
+  - id: bucket-alternate-collection
+    title: The bucket URL goes in the data asset's alternate field
+    when:
+      all:
+        - {host: [s3, s3-compatible, source-coop, pages-plus-bucket]}
+        - not: {source-format: native}
+        - any:
+            - {vector-layout: one}
+            - {raster-layout: one}
+            - {kind: [tabular, point-cloud]}
+    stac:
+      collection:
+        stac_extensions:
+          - https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json
+        assets:
+          data:
+            alternate:
+              s3:
+                href: "{data_s3_dir}/{data_file}"
+                title: S3 access
+
+  - id: bucket-alternate-item
+    title: The bucket URL goes in each item data asset's alternate field
+    when:
+      all:
+        - {host: [s3, s3-compatible, source-coop, pages-plus-bucket]}
+        - not: {source-format: native}
+        - any:
+            - {vector-layout: items}
+            - {raster-layout: scenes}
+            - {partition-scheme: named-region}
+    stac:
+      item:
+        stac_extensions:
+          - https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json
+        assets:
+          data:
+            alternate:
+              s3:
+                href: "{data_s3_dir}/{item}/{item_file}"
+                title: S3 access
+

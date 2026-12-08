@@ -1,0 +1,35 @@
+# formats.md: the opening section, before Vector. Cloud-optimized formats,
+# source assets, alternate formats, and one file per data asset.
+
+contributions:
+  - id: mirror-source-asset
+    title: A mirror links the upstream file it converted as a `source` asset
+    when: {source-format: convert-file}
+    stac:
+      collection:
+        assets:
+          source:
+            href: "{source_href}"
+            type: "{source_type}"
+            title: "{source_title}"
+            description: >-
+              The upstream original this collection was converted from. It is
+              linked, not rehosted, and may use a format that is not
+              cloud-native.
+            roles: [source]
+  - id: iso-metadata-asset
+    title: An existing ISO 19115 record as a `metadata` asset
+    when: {extras: iso-metadata}
+    files:
+      - path: "{collection_dir}/{collection}-iso19115.xml"
+        note: ISO 19115 · roles metadata, iso-19115
+    stac:
+      collection:
+        assets:
+          iso-19115:
+            href: ./{collection}-iso19115.xml
+            type: application/xml
+            title: ISO 19115 metadata record
+            roles: [metadata, iso-19115]
+            file:size: 48213
+            file:checksum: "12204f2a9c7e1b3d5f6a8c0e2b4d6f8a1c3e5b7d9f0a2c4e6b8d1f3a5c7e9b0d2f4a"

@@ -1,0 +1,18 @@
+# formats.md: Point Cloud. specs/incubating/point-cloud.md defers every
+# other rule until a reference implementation exists.
+
+contributions:
+  - id: point-cloud-copc
+    title: One COPC file as the collection's `data` asset
+    when: {kind: point-cloud}
+    files:
+      - path: "{data_dir}/{collection}.copc.laz"
+        note: COPC · data
+    stac:
+      collection:
+        assets:
+          data:
+            href: "{data_href}/{collection}.copc.laz"
+            type: application/vnd.laszip+copc
+            title: "{collection_title} (COPC)"
+            roles: [data]

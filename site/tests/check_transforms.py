@@ -319,6 +319,12 @@ def check_navigation():
         "specs/portolan/formats.md",
         "requirements.md",
     ]
+    # The explorer entry exists only when the ref has the page. It is a
+    # first-level entry, directly after the Specification group.
+    assert "explorer/index.md" not in pages
+    with_explorer = build.navigation(mapping, "next", headings, explorer=True)
+    assert with_explorer[1] == {"Interactive explorer": "explorer/index.md"}
+    assert with_explorer[:1] + with_explorer[2:] == nav
     assert nav[1]["Best practices"][0] == {"Overview": "specs/best-practices/index.md"}
     # Only the README at the top of a group is its overview. A README in a
     # subdirectory takes its H1 and sorts with the other pages.
