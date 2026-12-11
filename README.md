@@ -254,3 +254,7 @@ follows the spec tag, as the [release steps](#releasing) describe.
 - Roadmap: the [planning board](https://github.com/orgs/portolan-sdi/projects/1)
 
 Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+<!-- ops-sync:begin — synced from portolan-sdi/portolan-ops. Edit there. -->
+[![CI by RunsOn](https://img.shields.io/badge/CI%20by-RunsOn-blue)](https://runs-on.com/)
+<!-- ops-sync:end -->
