@@ -52,9 +52,9 @@ them. A catalog index MUST follow the upstream table for Catalogs and
 Collections. Some fields, such as `id`, `links`, `bbox`, and `license`, have
 their own column. The `content` column stores every other field as JSON.
 
-Clients filter and display rows with the optional upstream columns, such as
-`title`, `keywords`, `start_datetime`, and `end_datetime`. A writer SHOULD fill
-each optional upstream column when the document has the field.
+Clients filter and display rows with the optional upstream columns `title`,
+`keywords`, `start_datetime`, and `end_datetime`. A writer SHOULD write these
+columns, and fill them when the document has the field.
 
 Portolan adds two columns:
 
