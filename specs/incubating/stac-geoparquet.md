@@ -1,6 +1,6 @@
 # Incubating: STAC-GeoParquet catalog index
 
-**Status: experimental, in use, and can change with upstream.**
+**Status: incubating, in use, and follows the upstream layout.**
 
 A **catalog index** is one GeoParquet file with one row for each catalog and
 each collection in one catalog tree. It contains the whole catalog except the
@@ -16,18 +16,14 @@ Provenance](../portolan/core.md#source-provenance).
 
 ## Status
 
-The catalog index is experimental. It uses the Catalog and Collection layout
-proposed in
-[stac-geoparquet-spec#52](https://github.com/radiantearth/stac-geoparquet-spec/pull/52),
-which comes from the discussion in
-[stac-geoparquet-spec#17](https://github.com/radiantearth/stac-geoparquet-spec/issues/17).
-Upstream has not released this layout, and its columns can change. When
-upstream changes the layout, this document changes with it. Portolan adds only
-the columns and rules below.
+The catalog index follows the Catalog and Collection layout of the
+stac-geoparquet specification, defined in
+[stac-geoparquet-spec#52](https://github.com/radiantearth/stac-geoparquet-spec/pull/52).
+When upstream changes the layout, this document changes with it. Portolan adds
+only the columns and rules below.
 
-A catalog MAY publish a catalog index now. When the layout changes, the
-publisher rebuilds the file. A client SHOULD read the catalog JSON when the
-file is missing or its columns do not match this layout.
+A catalog MAY publish a catalog index. A client SHOULD read the catalog JSON
+when the file is missing or its columns do not match this layout.
 
 ## Link from the catalog
 

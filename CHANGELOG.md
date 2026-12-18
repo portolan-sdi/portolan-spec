@@ -11,9 +11,12 @@ under the pre-1.0 bump policy described in the [README](README.md#versioning).
 
 ### Changed
 
-- **The catalog index uses the upstream Catalog and Collection layout**
+- **The catalog index uses the upstream Catalog and Collection layout and is
+  no longer experimental**
   ([`specs/incubating/stac-geoparquet.md`](specs/incubating/stac-geoparquet.md)).
-  The incubating spec now points to the layout in
+  Since 2026-11-05, the CARTO pipeline publishes the index for its catalogs.
+  The registry publishes one index for all registered catalogs. The
+  incubating spec now points to the layout in
   [stac-geoparquet-spec#52](https://github.com/radiantearth/stac-geoparquet-spec/pull/52)
   and does not repeat its columns. The `original` column is removed. The
   upstream `content` column stores the fields that have no column of their own.
