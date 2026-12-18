@@ -9,6 +9,21 @@ under the pre-1.0 bump policy described in the [README](README.md#versioning).
 
 ## Unreleased
 
+### Changed
+
+- **The catalog index uses the upstream Catalog and Collection layout**
+  ([`specs/incubating/stac-geoparquet.md`](specs/incubating/stac-geoparquet.md)).
+  The incubating spec now points to the layout in
+  [stac-geoparquet-spec#52](https://github.com/radiantearth/stac-geoparquet-spec/pull/52)
+  and does not repeat its columns. The `original` column is removed. The
+  upstream `content` column stores the fields that have no column of their own.
+  Portolan keeps `href` and `parents` as its own columns. It also fixes the
+  values that upstream leaves to the writer: the geometry, the antimeridian
+  split, and null for an open time interval. The geometry column follows the
+  Parquet requirements in `formats.md`. A Catalog row can
+  now fill `keywords`, because STAC 1.1 allows `keywords` on a Catalog.
+  Publishers rebuild their files (#44).
+
 ## 0.3.0 - 2026-11-17
 
 ### Added

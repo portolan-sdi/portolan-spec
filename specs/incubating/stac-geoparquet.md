@@ -16,12 +16,14 @@ Provenance](../portolan/core.md#source-provenance).
 
 ## Status
 
-The catalog index is experimental. The layout below follows the shape agreed
-on 2026-11-04 in
+The catalog index is experimental. It uses the Catalog and Collection layout
+proposed in
+[stac-geoparquet-spec#52](https://github.com/radiantearth/stac-geoparquet-spec/pull/52),
+which comes from the discussion in
 [stac-geoparquet-spec#17](https://github.com/radiantearth/stac-geoparquet-spec/issues/17).
-Upstream has not released it, and the columns can change. When upstream
-changes the schema, this document changes with it. Portolan does not define
-its own variant.
+Upstream has not released this layout, and its columns can change. When
+upstream changes the layout, this document changes with it. Portolan adds only
+the columns and rules below.
 
 A catalog MAY publish a catalog index now. When the layout changes, the
 publisher rebuilds the file. A client SHOULD read the catalog JSON when the
@@ -49,46 +51,64 @@ directory. Clients find the file by its link, not by its name.
 
 ## Columns
 
-| Column | Type | Requirement | Catalog row | Collection row |
-|--------|------|-------------|-------------|----------------|
-| `type` | string | MUST | `Catalog` | `Collection` |
-| `id` | string | MUST | The catalog `id` | The collection `id` |
-| `href` | string | MUST | URL of the `catalog.json` | URL of the `collection.json` |
-| `links` | list of struct of `href`, `rel`, `type`, `title` | MUST | The `links` of the document | The `links` of the document |
-| `parents` | list of struct of `id`, `href` | MAY | The ancestors, from the root to the direct parent | The ancestors, from the root to the direct parent |
-| `geometry` | GeoParquet 1.1 or 2.0 geometry, OGC:CRS84 | MUST | null | `extent.spatial.bbox[0]` as a polygon |
-| `bbox` | struct of `xmin`, `ymin`, `xmax`, `ymax` | MUST | null | The 2D values of `extent.spatial.bbox[0]` |
-| `start_datetime` | timestamp, UTC | MUST | null | `extent.temporal.interval[0][0]`, null when open |
-| `end_datetime` | timestamp, UTC | MUST | null | `extent.temporal.interval[0][1]`, null when open |
-| `description` | string | MUST | The catalog `description` | The collection `description` |
-| `license` | string | MUST | null | The collection `license` |
-| `original` | string, JSON | MUST | The full catalog document | The full collection document |
-| `title` | string | SHOULD | The catalog `title`, null when absent | The collection `title`, null when absent |
-| `keywords` | list of string | SHOULD | null | The collection `keywords`, null when absent |
+The upstream layout defines the columns, so this document does not repeat
+them. A catalog index MUST follow the upstream table for Catalogs and
+Collections. Some fields, such as `id`, `links`, `bbox`, and `license`, have
+their own column. The `content` column stores every other field as JSON.
 
-A file MUST include each MUST column. The values follow these rules:
+Clients filter and display rows with the optional upstream columns, such as
+`title`, `keywords`, `start_datetime`, and `end_datetime`. A writer SHOULD fill
+each optional upstream column when the document has the field.
 
-- A `Collection` row MUST fill every column that copies a required field of a
-  STAC Collection.
-- A `Catalog` row fills only the fields of a STAC Catalog. Its `keywords` is
-  null, because STAC defines `keywords` for collections only.
+Portolan adds two columns:
+
+| Column | Type | Requirement | Value |
+|--------|------|-------------|-------|
+| `href` | string | MUST | URL of the `catalog.json` or `collection.json` of the row |
+| `parents` | list of struct of `id`, `href` | MAY | The ancestors, from the root to the direct parent |
+
+A client that finds a row opens the document of the row, and upstream has no
+column for its URL. So every row fills `href`:
+
 - `href` is absolute, or relative to the index file.
-- `links` copies the `href`, `rel`, `type`, and `title` of each link, as the
-  document writes them. Resolve a relative link `href` against the row's
-  `href`.
-- When a file has `parents`, every row fills it. The root catalog row has an
-  empty list. An ancestor `href` matches the `href` of a `Catalog` row in the
-  file, or points to a document outside the file.
-- When `bbox[0]` crosses the antimeridian, `west` is greater than `east`. Split
-  the geometry into a multipolygon at the antimeridian.
+- Resolve a relative `href` in the `links` or `assets` of a row against the
+  `href` of the row.
 
-The links are the source of truth for the tree. `parents` is a copy of them
-for one-predicate subtree filters. Filter ancestors by `href`, not by `id`.
-STAC does not require unique catalog ids, so an `id` can match more than one
-catalog.
+STAC does not require unique catalog ids, and an index that merges several
+catalogs can repeat an id. Identify a row by its `href`, not by its `id`.
+
+`parents` lets a client select a subtree with one filter. The links stay the
+source of truth for the tree, and `parents` copies them:
+
+- When a file has `parents`, every row fills it. The root catalog row has an
+  empty list.
+- An ancestor `href` matches the `href` of a `Catalog` row in the file, or
+  points to a document outside the file.
+- Filter ancestors by `href`, not by `id`.
+
+## Values
+
+Upstream lets a writer choose some values. Portolan fixes them, so that a
+client reads every catalog index in the same way:
+
+- The `geometry` of a `Collection` row is `extent.spatial.bbox[0]` as a
+  polygon.
+- When `bbox[0]` crosses the antimeridian, `west` is greater than `east`.
+  Split the geometry into a multipolygon at the antimeridian.
+- `bbox` stores the 2D values of `extent.spatial.bbox[0]`, as `xmin`, `ymin`,
+  `xmax`, and `ymax`.
+- `start_datetime` and `end_datetime` store `extent.temporal.interval[0]` in
+  UTC. Each one is null when the interval is open at that end.
+
+## Publication
 
 The index MUST match the catalog and collection JSON at publication time. The
 JSON stays the normative representation.
+
+The geometry column follows the [Parquet requirements](../portolan/formats.md#parquet)
+for vector data. GeoArrow cannot mix polygons and multipolygons in one column.
+So a file that uses a GeoArrow encoding stores every geometry as a
+multipolygon.
 
 The file MUST be valid GeoParquet with the `bbox` column declared as its
 covering. Rows SHOULD be spatially ordered. The file SHOULD use one row group.
@@ -127,3 +147,12 @@ WHERE type = 'Catalog'
 ```
 
 The ancestor URL in the filter must match the `href` as the file stores it.
+
+A field without its own column is in `content`. The third query reads the
+full temporal extent of each collection:
+
+```sql
+SELECT id, content->'$.extent.temporal.interval' AS intervals
+FROM read_parquet('https://example.org/catalog/collections.parquet')
+WHERE type = 'Collection';
+```
