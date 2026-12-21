@@ -234,7 +234,7 @@ def author_styles(styles_dir: Path, layer: str, source_url: str, vector_src: Pat
             "layers": variant_layers(v),
         }
         if v.get("description"):
-            # styling.md asks each style to explain what its colours represent.
+            # The description tells readers what the style's colours represent.
             style["metadata"] = {"description": v["description"]}
         pth = styles_dir / f"{v['name']}.json"
         pth.write_text(json.dumps(style, ensure_ascii=False, indent=2) + "\n")

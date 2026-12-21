@@ -208,6 +208,21 @@ since it is its own overview. Base COG validators, including `rio cogeo validate
 treat missing overviews as a warning rather than a failure. Portolan raises this to a
 requirement.
 
+For overview resampling, we recommend `nearest` for
+[categorical data](#classified-rasters) and averaging for continuous data.
+`nearest` preserves exact class values. For continuous imagery, `average` or
+`bilinear` produce smoother zoomed-out views.
+
+### Compression
+
+We recommend DEFLATE compression, which is lossless and readable everywhere.
+
+Test representative files before setting a predictor default. We find that
+horizontal generally works well for integer rasters. Predictor `2` often shrinks
+them. Predictor `3` can help dense, continuous floating-point rasters, but it can
+increase the size of sparse float rasters. Skip the predictor for RGB byte imagery
+and already-compressed inputs, where it adds nothing.
+
 ### Raster statistics
 
 COGs MUST include pixel statistics for rendering.

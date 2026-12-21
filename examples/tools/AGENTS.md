@@ -115,8 +115,8 @@ uv run examples/tools/tests/check_translation_guards.py
 
 `check_docs.py` executes every ```sql and ```python fence in the committed
 README.md and AGENTS.md files with the doc's own directory as the working
-directory, which makes the best-practices rule that every example be run
-before publishing mechanical. Blocks that reference a URL are skipped to avoid network calls, and fences in other languages are illustration. When
+directory, which is the CI test of example queries that the best-practices
+documentation page recommends. Blocks that reference a URL are skipped to avoid network calls, and fences in other languages are illustration. When
 authoring a recipe in the manifest, include `INSTALL spatial; LOAD spatial;`
 in every spatial SQL block, each block runs in a fresh connection, and never
 state an output in a comment without having run the query, the check proves
@@ -160,7 +160,7 @@ Top level of each file in `manifests/`.
 - `schema_uri`. Must equal the pinned v0.4.0 URI. `load_manifest` asserts this.
 - `host`. `{name, url, email}`. Appended as the `host`-role provider on mirror Collections.
 - `catalogs`. Map from the first id segment to `{title, description, readme?, agents?}` for each nested Catalog. The optional `readme` and `agents` are markdown templates like the per-collection `docs` below.
-- `docs?`. `{readme?, agents?}` markdown templates for the root Catalog sidecars. Catalog-level templates may use `{{collections}}` (the table of contents the best-practices page asks for), `{{sources}}` (licenses, provenance, upstream list), and `{{agents_index}}` (per-child pointers to each AGENTS.md). Without a template a default skeleton with those blocks is emitted.
+- `docs?`. `{readme?, agents?}` markdown templates for the root Catalog sidecars. Catalog-level templates may use `{{collections}}` (a table of contents of the child collections), `{{sources}}` (licenses, provenance, upstream list), and `{{agents_index}}` (per-child pointers to each AGENTS.md). Without a template a default skeleton with those blocks is emitted.
 - `logo?`. `{source, type, title?}`. The catalog logo, emitted as the root `rel: icon` link core.md's Catalog Logo section describes. `source` is a path relative to the manifest file, and the image is copied into `_assets/` beside the root `catalog.json` to make the href relative. `type` must be one a browser renders in an `<img>` element (`config.ICON_TYPES`), and the build raises on one that is not. `title` becomes the image's accessible label. Omit the block and the catalog has no logo.
 - `language?`. `{code, name, alternate?, dir?}`. The language of the source tree. Required when `translations` is set.
 - `translations?`. A list of language codes. Each code loads `<manifest stem>.locales/<code>.yaml` and builds one more tree. See Language Trees below.

@@ -303,9 +303,7 @@ locally, in staging, and in production without a rewrite. Absolute links name
 their location outright, which some hosts and clients handle more reliably.
 The [STAC best practices on the use of
 links](https://github.com/radiantearth/stac-best-practices/blob/main/best-practices-catalog-and-collection.md#use-of-links)
-walk through the choice, and [Git-Backed
-Catalogs](../best-practices/git-backed-catalogs.md#links-and-the-publish-step)
-covers how it plays out for a catalog maintained in git.
+walk through the choice.
 
 A catalog served over the internet from a single fixed URL SHOULD carry an
 absolute `self` link on its root catalog. The link records the canonical
