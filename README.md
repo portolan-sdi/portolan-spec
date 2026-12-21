@@ -87,24 +87,8 @@ breaking and how each one moves the version.
 
 ## Contributing
 
-The spec is developed in the open.
-
-- **Propose a change** by opening a pull request. Discussion happens in the PR.
-- **Raise a question or a disagreement** by opening an issue. Points that need
-  more debate move to issues rather than blocking a release.
-
-[`DEVELOPMENT.md`](DEVELOPMENT.md) covers the repository layout, the companion
-validator PR rule, and the release steps.
-
-## Community
-
-- Website: [portolan-sdi.org](https://www.portolan-sdi.org/)
-- Discussion: the [Portolan Google Group](https://groups.google.com/g/portolan)
-- Chat: [#portolan](https://cloudnativegeo.slack.com/archives/C0A1JBH9529) in the
-  Cloud-Native Geo Slack
-- Roadmap: the [planning board](https://github.com/orgs/portolan-sdi/projects/1)
-
-Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
+- [Contributing guide](https://github.com/portolan-sdi/portolan-ops/blob/main/policies/CONTRIBUTING.md) explains how to propose a change to a Portolan project.
+- [Development guide](DEVELOPMENT.md) covers the repository layout, companion validator PRs, and the release steps.
 
 <!-- ops-sync:begin — synced from portolan-sdi/portolan-ops. Edit there. -->
 [![CI by RunsOn](https://img.shields.io/badge/CI%20by-RunsOn-blue)](https://runs-on.com/)
