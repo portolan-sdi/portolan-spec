@@ -97,11 +97,6 @@ a human analyst and an automated one alike. Building or mirroring a catalog
 should be easy too, including with AI tools, because lowering the effort to
 publish is how more good data gets published.
 
-The specification leaves some judgment calls open, such as what one catalog
-should contain and how to organize it.
-[`specs/best-practices/philosophy.md`](specs/best-practices/philosophy.md) covers
-those.
-
 ## Reading the spec
 
 Start with [`specs/portolan/core.md`](specs/portolan/core.md) for catalog
@@ -214,7 +209,7 @@ behind Portolan.
 - **Raise a question or a disagreement** by opening an issue. Points that need
   more debate move to issues rather than blocking a release.
 - **Immature ideas** live in [`specs/incubating/`](specs/incubating/) until they
-  stabilize, and **guidance and philosophy** live in
+  stabilize, and **guidance** lives in
   [`specs/best-practices/`](specs/best-practices/).
 
 A normative change does not bump the version, because `main` already names the

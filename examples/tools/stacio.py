@@ -944,7 +944,7 @@ def _contents_label(c: dict) -> str:
 
 
 def collections_table(colls: list[dict], nested: bool) -> list[str]:
-    """The table of contents the best-practices page asks catalog READMEs to be,
+    """The table of contents for a catalog README,
     title, feature count and geometry, one-line description. `nested` links
     through the group directory for the root catalog."""
     lines = ["| Collection | Contents | Description |", "|---|---|---|"]

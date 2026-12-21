@@ -11,10 +11,9 @@
 # ///
 """Run every fenced code block in the committed catalog docs.
 
-The documentation best-practices page asks that every example be run before
-publishing, because a broken Quick Start costs more trust than no Quick Start,
-and the most common defect in otherwise strong catalogs is prose that drifted
-from the data. This check makes that rule mechanical. It walks every README.md
+The documentation best-practices page recommends testing example queries in
+CI, because examples drift from the data or never worked in the first place.
+This check does that. It walks every README.md
 and AGENTS.md under examples/catalog/, extracts the ```sql and ```python
 fences, and executes each one with the doc's own directory as the working
 directory, exactly as a reader following along would.
