@@ -34,36 +34,6 @@ your cloud provider.
 This repository holds the specification. It is pre-1.0 and under active
 development, and contributions are welcome.
 
-## What a catalog looks like
-
-Every catalog and collection carries `catalog.json` or `collection.json` for
-machines, plus `README.md` and `AGENTS.md` for people and agents. Data assets sit
-alongside the metadata that describes them.
-
-```
-catalog.json
-README.md
-AGENTS.md
-boundaries/
-  catalog.json
-  README.md
-  AGENTS.md
-  us-counties/
-    collection.json
-    README.md
-    AGENTS.md
-    us-counties.parquet
-    us-counties.pmtiles
-    thumbnail.png
-    styles/
-      categorical.json
-      labeled.json
-```
-
-Catalogs can nest. Collections sit one level deep and never nest inside each
-other. A generated catalog covering vector, raster, tabular, and mirrored data
-lives in [`examples/catalog/portolan-reference/`](examples/catalog/portolan-reference/).
-
 ## Portolan philosophy
 
 Portolan builds on existing standards rather than reinventing them. It is STAC
@@ -105,6 +75,9 @@ and visualization. Then read
 [`specs/portolan/formats.md`](specs/portolan/formats.md) for what each format
 requires.
 
+A generated catalog covering vector, raster, tabular, and mirrored data
+lives in [`examples/catalog/portolan-reference/`](examples/catalog/portolan-reference/).
+
 Two things are worth knowing first. Portolan catalogs are static, so there is no
 Portolan API to implement. The spec is also pre-1.0, so requirements still move
 between versions.
@@ -112,21 +85,13 @@ between versions.
 [Bump policy](specs/portolan/core.md#bump-policy) defines which changes are
 breaking and how each one moves the version.
 
-The normative keywords (MUST, SHOULD, MAY, …) throughout the spec are used as
-defined in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and
-[RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
-
 ## Contributing
 
-The spec is developed in the open, and this repository records the decisions
-behind Portolan.
+The spec is developed in the open.
 
 - **Propose a change** by opening a pull request. Discussion happens in the PR.
 - **Raise a question or a disagreement** by opening an issue. Points that need
   more debate move to issues rather than blocking a release.
-- **Immature ideas** live in [`specs/incubating/`](specs/incubating/) until they
-  stabilize, and **guidance** lives in
-  [`specs/best-practices/`](specs/best-practices/).
 
 [`DEVELOPMENT.md`](DEVELOPMENT.md) covers the repository layout, the companion
 validator PR rule, and the release steps.
