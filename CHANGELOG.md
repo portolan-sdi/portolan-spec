@@ -5,9 +5,16 @@ STAC profile keeps its own changelog in [`stac/CHANGELOG.md`](stac/CHANGELOG.md)
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
-under the pre-1.0 bump policy described in the [README](README.md#versioning).
+under the [pre-1.0 bump policy](specs/portolan/core.md#bump-policy).
 
 ## Unreleased
+
+### Changed
+
+- **The bump policy moves into the specification**
+  ([`specs/portolan/core.md`](specs/portolan/core.md#bump-policy)). The rules
+  for breaking and non-breaking changes were in the README. They are now part
+  of Conformance and Versioning, with no change to their meaning.
 
 ## 0.3.0 - 2026-11-17
 
@@ -220,7 +227,7 @@ release that carries the new rules.
   for the trade-offs.
 - **Requirements manifest**: 130 requirements, now 90 MUST, 23 SHOULD, and
   17 MAY.
-- **The versioning policy defines `misvalidate`** ([`README.md`](README.md#versioning)):
+- **The versioning policy defines `misvalidate`** ([`specs/portolan/core.md`](specs/portolan/core.md#bump-policy)):
   the breaking rule tested both catalogs and tools, and the non-breaking rule
   tested only catalogs, so the two rules were not opposites and a relaxation
   matched both (#182). A tool now misvalidates when it reports an error against
