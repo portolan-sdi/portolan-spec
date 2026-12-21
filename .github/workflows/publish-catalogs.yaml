@@ -93,7 +93,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           # publish_catalogs.py carries its own PEP 723 dependencies, so the key
@@ -147,7 +147,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           # Each entrypoint carries its own PEP 723 dependencies, so the cache
@@ -173,7 +173,7 @@ jobs:
       # AWS_ENDPOINT_URL is not exported for the job. publish_catalogs.py runs
       # the AWS CLI it pins and passes it the proxy on every call.
       - name: Sign in to Source Cooperative as portolan-mirrors--spec-examples
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: arn:aws:iam::portolan-mirrors--spec-examples:role/FullAccess
           audience: https://data.source.coop
