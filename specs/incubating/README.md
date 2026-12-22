@@ -18,3 +18,4 @@ its incubating doc is removed. Debate happens in GitHub issues and PRs.
 | [`zarr.md`](zarr.md) | Open — draft profile for Zarr raster stores, awaiting implementations ([#132](https://github.com/portolan-sdi/portolan-spec/issues/132)) |
 | [`iceberg.md`](iceberg.md) | Open — how a catalog publishes an Iceberg table over its GeoParquet ([#200](https://github.com/portolan-sdi/portolan-spec/issues/200)) |
 | [`stac-geoparquet.md`](stac-geoparquet.md) | Partly graduated — raster item mirrors are normative; the catalog index is experimental, in use, and follows upstream ([#44](https://github.com/portolan-sdi/portolan-spec/issues/44)) |
+| [`gtfs.md`](gtfs.md) | Open — how a catalog publishes a GTFS Schedule feed as one collection of Parquet tables |
