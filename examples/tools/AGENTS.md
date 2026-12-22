@@ -1,7 +1,7 @@
 # examples/tools/, Portolan reference catalog generator
 
 This directory contains the generator, a minimal open-source tool that turns YAML
-manifests into complete, v0.1-conformant Portolan STAC catalogs. It is a small
+manifests into complete, conformant Portolan STAC catalogs. It is a small
 set of plain sibling modules run through the `build.py` entrypoint. The manifests
 it reads and the catalog it produces live one level up under `examples/`. Read
 this before editing the generator.
@@ -40,7 +40,7 @@ Outside `tests/`, entrypoints import no sibling modules and can run on their own
 | `validate.py` | Thin adapter over rashid, the canonical validator. Runs its metadata, structural, schema, and data passes over the built catalog |
 | `check_catalogs.py` | Entrypoint. Runs rashid over every committed catalog with the data pass on, reading the rashid pin out of `build.py`'s PEP 723 header |
 | `publish_catalogs.py` | Entrypoint. Uploads a built catalog to Source Cooperative, and tears a pull request's preview down |
-| `tests/` | Standalone `uv run` checks, `check_compliance.py`, `check_web_output.py`, `check_validate.py`, `check_tiles.py`, `check_thumb_geoms.py`, `check_thumbnails.py`, `check_cog.py`, `check_scenes.py`, `check_docs.py`, `check_fetch.py`, `check_styles.py`, `check_multilingual.py`, and `check_translation_guards.py`, plus `run_all.py` which runs the lot |
+| `tests/` | Standalone `uv run` checks, `check_compliance.py`, `check_web_output.py`, `check_validate.py`, `check_tiles.py`, `check_thumb_geoms.py`, `check_thumbnails.py`, `check_cog.py`, `check_scenes.py`, `check_docs.py`, `check_fetch.py`, `check_styles.py`, `check_multilingual.py`, `check_translation_guards.py`, and `check_readme_version.py`, plus `run_all.py` which runs the lot |
 
 Inputs and outputs live under `examples/`, not here.
 
@@ -65,6 +65,11 @@ touching only `styles/*.json` and each collection.json's style assets. Values
 are sampled from the committed GeoParquet, so nothing is fetched or converted,
 and thumbnails are not re-rendered, which is safe exactly when the default
 variant's paint is unchanged.
+
+Every mode, `--docs-only` and `--styles-only` included, writes the declared
+specification version into the `<!-- spec-version -->` span of
+`examples/README.md`. `check_readme_version.py` fails CI when that span and the
+version each committed root `catalog.json` declares disagree.
 
 `--docs-only` rewrites every README.md and AGENTS.md from the manifest against
 the committed tree, refreshes the manifest-owned collection.json fields (title,
@@ -111,6 +116,7 @@ uv run examples/tools/tests/check_fetch.py
 uv run examples/tools/tests/check_styles.py
 uv run examples/tools/tests/check_multilingual.py
 uv run examples/tools/tests/check_translation_guards.py
+uv run examples/tools/tests/check_readme_version.py
 ```
 
 `check_docs.py` executes every ```sql and ```python fence in the committed

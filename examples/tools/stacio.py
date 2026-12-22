@@ -1238,6 +1238,28 @@ def _refresh_catalog(path: Path, title: str, description: str, colls: list[dict]
     path.write_text(json.dumps(cat, ensure_ascii=False, indent=2) + "\n")
 
 
+SPEC_VERSION_SPAN = re.compile(r"(<!-- spec-version -->)[^<]*(<!-- /spec-version -->)")
+
+
+def spec_version() -> str:
+    """The specification version the generator declares, such as `v0.4.0`,
+    read from the schema URI it writes into every catalog."""
+    return SCHEMA_URI.rstrip("/").split("/")[-2]
+
+
+def stamp_spec_version(readme: Path) -> None:
+    """Write the declared specification version into the one
+    `<!-- spec-version -->` span of examples/README.md, so the prose names
+    the version the committed catalog declares.
+    tests/check_readme_version.py fails CI when the two disagree."""
+    text = readme.read_text()
+    new, count = SPEC_VERSION_SPAN.subn(rf"\g<1>{spec_version()}\g<2>", text)
+    if count != 1:
+        raise SystemExit(f"{readme} needs exactly one spec-version span, found {count}")
+    if new != text:
+        readme.write_text(new)
+
+
 def regen_docs(manifest: dict, out: Path, cache: Path) -> None:
     """Regenerate every README.md and AGENTS.md from the manifest against the
     already-built tree, no fetch, no conversion.

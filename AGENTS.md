@@ -38,11 +38,17 @@ PORTO requirement IDs. Keep those ranges separate across worktrees and PRs.
 
 ## Spec prose
 
+Agents must not write specification text. The specification is the prose in
+`specs/portolan/`. A human contributor writes every change to it. An agent can
+review that text, run the checks, and change other files, such as
+`requirements.yaml` entries that quote the human text. When a change needs new
+or different specification text, stop and ask the human contributor to write it.
+
+When you review specification text, check these points:
+
 - State the reason before the rule.
 - Write a requirement's meaning, then its PORTO ID in parentheses.
 - An example must not use the term it defines.
 - Use concrete relationships: "the link points to", rather than "the href holds".
-- When asked for proposed spec text, give the exact text in a quote block first,
-  then one sentence of rationale.
 - Before claiming what clients or storage providers can or cannot do, check the
   provider's real docs or a test. Cite that evidence in the reply.

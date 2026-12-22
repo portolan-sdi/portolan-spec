@@ -24,7 +24,7 @@
 Portolan reference catalog generator.
 
 Reads every YAML manifest in a directory and builds each one into its own
-complete, v0.1-conformant Portolan STAC catalog. One manifest file describes one
+complete, conformant Portolan STAC catalog. One manifest file describes one
 whole catalog and holds everything catalog-specific, so this script carries no
 per-catalog values. For each collection it downloads the true original source
 once, converts it to a cloud-native canonical asset (GeoParquet for vector and
@@ -57,7 +57,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from stacio import load_manifest, build_catalog, regen_styles, regen_docs
+from stacio import load_manifest, build_catalog, regen_styles, regen_docs, stamp_spec_version
 from translations import build_translations
 from validate import validate
 
@@ -118,6 +118,9 @@ def main() -> int:
         build_translations(manifest, mf, cat_out)
         if not args.no_validate:
             validate(cat_out, args.schema)
+    # examples/README.md names the version the catalogs declare. Every mode
+    # stamps it, because the stamp reads only config.SCHEMA_URI.
+    stamp_spec_version(root / "examples/README.md")
     print("done", file=sys.stderr)
     return 0
 

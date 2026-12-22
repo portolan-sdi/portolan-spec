@@ -4,8 +4,8 @@ Working reference catalogs that exercise the spec end to end.
 
 ## Portolan Reference Catalog
 
-[`catalog/portolan-reference/`](catalog/portolan-reference/) is a complete, v0.1-conformant
-Portolan catalog built from real, openly licensed data pulled from its original
+[`catalog/portolan-reference/`](catalog/portolan-reference/) is a complete
+Portolan catalog that conforms to specification <!-- spec-version -->v0.4.0<!-- /spec-version -->, built from real, openly licensed data pulled from its original
 upstream sources. It is the canonical reference for what a valid Portolan catalog
 looks like. When in doubt about how to structure a Catalog, a Collection, or an
 Asset, look here.
