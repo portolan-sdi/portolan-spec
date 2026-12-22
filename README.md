@@ -1,94 +1,35 @@
 # Portolan
 
-Portolan makes geospatial data easy to publish and easy to use. A catalog is
-plain files in your own storage, described so that a person or an agent can
-understand the data and query it directly. Publishing works the same way whether
-you are a satellite company releasing a planetary archive or a city publishing
-local cadastral data. There are no servers, no databases, and no accounts.
+<!-- human-written -->
 
-Under the hood, Portolan is an opinionated specification for cloud-native
-geospatial catalogs, plus the tooling around it. A catalog is a directory of
-open-format data on any S3-compatible bucket, described by structured
-[STAC](https://stacspec.org/) metadata and built on
-[COG](https://cogeo.org/), [GeoParquet](https://geoparquet.org/),
-[PMTiles](https://github.com/protomaps/pmtiles), [COPC](https://copc.io/), and
-[GeoZarr](https://geozarr.org/). Each part of the tooling raises the value of the
-others:
+Portolan is an open-source specification and toolkit for publishing geospatial data as files in S3-compatible cloud storage. You can read more about the philosophy behind Portolan in our [Introducing Portolan](https://www.portolan-sdi.org/blog/introducing-portolan) and [Portolan and the Great Retooling](https://www.portolan-sdi.org/blog/portolan-and-the-great-retooling) blog posts on the [Portolan website](https://www.portolan-sdi.org/). A couple of key points:
 
-- **The specification** defines what a great catalog looks like. It lives here.
-- **[rashid](https://github.com/portolan-sdi/rashid)**, the validator, proves a
-  catalog meets the specification.
-- **[portolan-cli](https://github.com/portolan-sdi/portolan-cli)** makes catalogs
-  easy to build.
-- **[The registry](https://github.com/portolan-sdi/portolan-registry)** connects
-  catalogs into a searchable network.
+- Our main priority is that using a Portolan catalog should be a really good experience for both people and agents.
+- The spec is deliberately opinionated and aimed at what we think of as “most” users. It does not try to cover every single edge case of geospatial data publishing.
+- The spec is evolving and is meant to move more quickly than core standards like STAC and GeoParquet.
+- Portolan incubates new specifications and writes down practices that have been informal until now. Whenever possible, we try to contribute upstream (e.g., to existing STAC extensions or GeoParquet tooling) rather than keeping these developments in Portolan codebases.
 
-If Portolan disappeared tomorrow, every file in a catalog would still work in the
-tools people already use.
+## Organization and access
 
-Portolan is not a platform. There is nothing to log into and nothing to depend
-on. It is not a paid product either. The specification and the tools are open
-source under Apache-2.0, and your only costs are storage and egress, paid to
-your cloud provider.
+The normative Portolan spec is laid out in [`specs/portolan/`](specs/portolan/). Specs that we are incubating but have not promoted to core are in [`specs/incubating/`](specs/incubating/). Non-binding best practices are in [`specs/best-practices/`](specs/best-practices/).
 
-This repository holds the specification. It is pre-1.0 and under active
-development, and contributions are welcome.
+[`examples/catalog/portolan-reference/`](examples/catalog/portolan-reference/) contains a reference catalog implemented with real data, which shows the major cases in the spec and is used as a test fixture for [`rashid`](https://github.com/portolan-sdi/rashid).
 
-## Portolan philosophy
+## Validation
 
-Portolan builds on existing standards rather than reinventing them. It is STAC
-1.1.0 at its core and reuses established STAC extensions wherever they fit. On
-top of that, Portolan adds strong requirements on formats, statistics, structure,
-and documentation, so people and agents can use a catalog directly from storage
-with no server in between. The point is a higher quality bar. Working with any
-Portolan catalog should be a good experience.
+[`rashid`](https://github.com/portolan-sdi/rashid) is the canonical validator that proves conformance with the Portolan spec. All normative MUST or SHOULD changes to the spec must be paired with a corresponding change in `rashid`.
 
-The specification is prescriptive where that supports interoperability, and it is
-meant to evolve as cloud-native tooling matures. Core standards like STAC and
-GeoParquet were built for long-term stability. Portolan sits on top of them and
-moves faster. Each version states what the community currently believes a great
-catalog looks like, so a requirement that is aspirational today may relax or
-tighten as the ecosystem catches up. Conformance means passing the
-[validator](https://github.com/portolan-sdi/rashid), not claiming to conform.
-Every normative statement carries a stable ID in
-[`requirements.yaml`](specs/portolan/requirements.yaml), and CI proves that
-rashid enforces each one.
+## Versioning
 
-Where the current landscape has gaps, Portolan will incubate new specifications
-or write down practices that until now have been informal. Usually that means
-contributing to STAC extensions or adding new ones. It can also mean small,
-independent specifications that capture current practice, which live in
-[`specs/incubating/`](specs/incubating/) until they stabilize.
-
-People and agents are treated as equals throughout. The best practices for
-guiding agents are moving fast, so this part of the specification will keep
-changing, but the aim is constant. A Portolan catalog should be low-friction for
-a human analyst and an automated one alike. Building or mirroring a catalog
-should be easy too, including with AI tools, because lowering the effort to
-publish is how more good data gets published.
-
-## Reading the spec
-
-Start with [`specs/portolan/core.md`](specs/portolan/core.md) for catalog
-structure, conformance, links, providers, provenance, licensing, documentation,
-and visualization. Then read
-[`specs/portolan/formats.md`](specs/portolan/formats.md) for what each format
-requires.
-
-A generated catalog covering vector, raster, tabular, and mirrored data
-lives in [`examples/catalog/portolan-reference/`](examples/catalog/portolan-reference/).
-
-Two things are worth knowing first. Portolan catalogs are static, so there is no
-Portolan API to implement. The spec is also pre-1.0, so requirements still move
-between versions.
-
-[Bump policy](specs/portolan/core.md#bump-policy) defines which changes are
-breaking and how each one moves the version.
+The Portolan spec is versioned and deployed to [spec.portolan-sdi.org](https://spec.portolan-sdi.org/). See our [versioning policy](specs/portolan/core.md#bump-policy) for more information.
 
 ## Contributing
 
-- [Contributing guide](https://github.com/portolan-sdi/portolan-ops/blob/main/policies/CONTRIBUTING.md) explains how to propose a change to a Portolan project.
-- [Development guide](DEVELOPMENT.md) covers the repository layout, companion validator PRs, and the release steps.
+See our [contributing](https://github.com/portolan-sdi/portolan-ops/blob/main/policies/CONTRIBUTING.md) and [development](DEVELOPMENT.md) guides.
+
+Please note that this repository prohibits AI text in the spec. Contributors may use coding agents to help prepare a pull request, but, in order to keep the specification reliable, readable, and maintainable, any actual changes to the spec text must be written entirely by the human contributor. (Translation from a human-written text in another language into English with help from AI is acceptable.)
+
+<!-- /human-written -->
 
 <!-- ops-sync:begin — synced from portolan-sdi/portolan-ops. Edit there. -->
 [![CI by RunsOn](https://img.shields.io/badge/CI%20by-RunsOn-blue)](https://runs-on.com/)
