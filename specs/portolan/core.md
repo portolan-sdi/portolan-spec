@@ -670,6 +670,10 @@ provides exactly one style, that style is the default and needs no marker, thoug
 carrying the `default` role there too is encouraged so a client can find the
 default the same way everywhere.
 
+Legends are incubating as authored content beside styles — a small
+independent legend object with a `legend` asset role (see
+[`specs/incubating/legends.md`](../incubating/legends.md)).
+
 The choice of style format depends on the data format (see
 [`formats.md`](formats.md)). For vector data (i.e., PMTiles), it is a MapLibre
 GL style file. A classified raster uses the color table embedded in its COG,
