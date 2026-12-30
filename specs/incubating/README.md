@@ -11,6 +11,7 @@ its incubating doc is removed. Debate happens in GitHub issues and PRs.
 
 | Doc | Status |
 |-----|--------|
+| [`legends.md`](legends.md) | Incubating — an authored legend object for styles, standalone or embedded ([#339](https://github.com/portolan-sdi/portolan-spec/issues/339)) |
 | [`raster-styling.md`](raster-styling.md) | Open — how raster styles are expressed ([#41](https://github.com/portolan-sdi/portolan-spec/issues/41)) |
 | [`point-cloud.md`](point-cloud.md) | Deferred — awaiting a COPC reference implementation |
 | [`geotiff-stats-headers.md`](geotiff-stats-headers.md) | Encoding detail for the (normative) COG statistics requirement |
