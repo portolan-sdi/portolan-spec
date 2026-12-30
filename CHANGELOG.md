@@ -9,6 +9,20 @@ under the [pre-1.0 bump policy](specs/portolan/core.md#bump-policy).
 
 ## Unreleased
 
+### Added
+
+- **Temporal raster collections should declare their time axis**
+  (`PORTO-FMT-083` through `PORTO-FMT-087`). A raster collection whose items
+  are time steps over substantially the same area should declare
+  `cube:dimensions` with a temporal dimension, including `sampling` and either
+  `values` or `step` with `count`. Without it a client cannot tell a temporal
+  series from a spatial mosaic without comparing every item's geometry, and a
+  client that composites a temporal series shows one arbitrary step and hides
+  the rest. A collection varying along both axes declares both.
+
+- **Requirements manifest**: 169 requirements, now 98 MUST, 51 SHOULD, and
+  20 MAY.
+
 ### Changed
 
 - **The bump policy moves into the specification**

@@ -309,6 +309,61 @@ for at least the most recent mosaic. They MAY provide an overview for each of
 the other periods. Each overview asset SHOULD have a `datetime`, or a
 `start_datetime` and `end_datetime`, so clients can match it to its items.
 
+### Temporal raster collections
+
+A raster collection's items may vary along space, along time, or along both.
+Items that tile a larger area at one time are composited into a single image;
+items that cover the same area at different times are not, and a client that
+composites them shows one arbitrary time step and hides the rest. Nothing in
+the item metadata distinguishes these two cases without reading and comparing
+every item's geometry, which defeats the purpose of publishing collection-level
+metadata at all.
+
+The time axis is declared with `cube:dimensions`, a collection-level field from
+the [datacube extension](https://github.com/stac-extensions/datacube).
+
+A raster collection whose items are time steps over substantially the same area
+SHOULD declare a temporal dimension in `cube:dimensions`.
+
+The temporal dimension object SHOULD include `sampling`. It distinguishes a
+composite from an instant: `area` when each step covers an interval, such as a
+monthly or quarterly composite, and `point` when each step is an instant in
+time. This mirrors the distinction between an item carrying `start_datetime`
+and `end_datetime` and one carrying only `datetime`.
+
+The temporal dimension object SHOULD include either `values`, or `step` together
+with `count`, so a client can enumerate the steps without reading every item.
+Follow the datacube extension's own guidance on which: `values` suits a
+dimension with few labels, and `extent` with `step` and `count` suits a long
+series.
+
+```json
+"cube:dimensions": {
+  "time": {
+    "type": "temporal",
+    "extent": ["2000-01-01T00:00:00Z", "2022-01-01T00:00:00Z"],
+    "sampling": "area",
+    "step": "P1M",
+    "count": 264
+  }
+}
+```
+
+Some collections vary along both axes: quarterly mosaics that each tile the
+globe are a spatial mosaic within a step and a temporal series across steps,
+and a client needs the declaration to handle them as both.
+
+A collection whose items vary along both space and time SHOULD declare the
+temporal dimension alongside the spatial ones.
+
+Such a collection SHOULD also partition by the temporal key, so that one step's
+items can be read without scanning the whole collection.
+
+Declaring a time axis does not remove any requirement on the items themselves.
+The collection-level declaration says how the items relate to one another,
+while the item-level temporal fields required by
+[Temporal Metadata](core.md#temporal-metadata) say when each one is.
+
 ### Item mirror
 
 A raster collection that models scenes as items SHOULD also publish a

@@ -1391,6 +1391,46 @@ requirements:
       Each overview asset SHOULD have a `datetime`, or a `start_datetime` and
       `end_datetime`, so clients can match it to its items.
 
+  - id: PORTO-FMT-083
+    severity: SHOULD
+    enforcement: validator
+    file: specs/portolan/formats.md
+    quote: >-
+      A raster collection whose items are time steps over substantially the same
+      area SHOULD declare a temporal dimension in `cube:dimensions`.
+
+  - id: PORTO-FMT-084
+    severity: SHOULD
+    enforcement: validator
+    file: specs/portolan/formats.md
+    quote: >-
+      The temporal dimension object SHOULD include `sampling`.
+
+  - id: PORTO-FMT-085
+    severity: SHOULD
+    enforcement: validator
+    file: specs/portolan/formats.md
+    quote: >-
+      The temporal dimension object SHOULD include either `values`, or `step`
+      together with `count`, so a client can enumerate the steps without reading
+      every item.
+
+  - id: PORTO-FMT-086
+    severity: SHOULD
+    enforcement: validator
+    file: specs/portolan/formats.md
+    quote: >-
+      A collection whose items vary along both space and time SHOULD declare the
+      temporal dimension alongside the spatial ones.
+
+  - id: PORTO-FMT-087
+    severity: SHOULD
+    enforcement: process
+    file: specs/portolan/formats.md
+    quote: >-
+      Such a collection SHOULD also partition by the temporal key, so that one
+      step's items can be read without scanning the whole collection.
+
   - id: PORTO-FMT-073
     severity: SHOULD
     enforcement: validator
