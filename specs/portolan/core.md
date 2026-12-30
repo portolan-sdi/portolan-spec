@@ -677,5 +677,9 @@ with its classes described as in [Classified rasters](formats.md#raster).
 Styling for continuous and multiband rasters is still under discussion (see
 [`specs/incubating/raster-styling.md`](../incubating/raster-styling.md)).
 
+A pure-portrayal profile of the MapLibre style format — a style that carries
+drawing rules only, with no data location or map state — is under discussion
+(see [`specs/incubating/style-profile.md`](../incubating/style-profile.md)).
+
 [RFC 2119]: https://www.rfc-editor.org/info/rfc2119
 [RFC 8174]: https://www.rfc-editor.org/info/rfc8174
