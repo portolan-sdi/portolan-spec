@@ -12,8 +12,7 @@ expression does not say which few entries a reader should see.
 The definition is not Portolan-specific and is intended to incubate into an
 independent specification that Portolan references. The same object is
 defined in the [Cloud-Native Map spec](https://github.com/cholmes/cng-map-spec),
-and the two definitions stay identical (as with the
-[layer styles proposal](https://github.com/portolan-sdi/portolan-spec/blob/incubate-style-profile/specs/incubating/layer-styles.md),
+and the two definitions stay identical (as with the layer styles proposal,
 PR [#338](https://github.com/portolan-sdi/portolan-spec/pull/338)).
 
 ## Legend object
