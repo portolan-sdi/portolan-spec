@@ -127,6 +127,9 @@ media type `application/vnd.mapbox.style+json`, a complete, self-contained JSON
 loadable directly by MapLibre GL JS. By convention such a file sets `version` 8, a
 human-readable `name`, `sources.data.url` as the relative path from `styles/` to the
 PMTiles file (typically `../filename.pmtiles`), and `layers[].source` to `"data"`.
+An incubating replacement for this requirement — the layer style, which carries no
+data location — is specified in
+[`specs/incubating/layer-styles.md`](../incubating/layer-styles.md).
 
 ### Partitioned Collections
 
