@@ -131,6 +131,14 @@ under the [pre-1.0 bump policy](specs/portolan/core.md#bump-policy).
   relative globs, 9 of 37 registry collections in October 2026. To fix one,
   replace the relative glob with the absolute bucket URL (#166, #216).
 
+- **`partition:glob` clarifies that it describes file layout, not file
+  content** ([`specs/portolan/formats.md`](specs/portolan/formats.md#partitioned-collections)).
+  The glob can match a collection's data files or a sharded item index, and a
+  consumer cannot tell which from the field alone. It does not substitute for
+  the item-mirror registration in `PORTO-FMT-041`: a collection that shards
+  its item mirror still registers it as a `collection-mirror` asset, exactly
+  as an unsharded one does.
+
 - **Data asset paths cannot contain globs** (`PORTO-FMT-065`). Each data
   asset links to one file. The rule applies to every data asset, not only
   partitioned collections (#216).

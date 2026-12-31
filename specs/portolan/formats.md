@@ -136,6 +136,16 @@ v1.0.0. Declare its schema in `stac_extensions`, and set `partition:scheme`,
 `partition:keys`, and `partition:glob` (see the extension for the definition of
 these fields).
 
+`partition:glob` describes where a set of files sits, not what they are. The
+files it matches can be a collection's data, such as partitioned GeoParquet,
+or a sharded index of item metadata — the field itself does not say which, so
+a consumer cannot locate a collection's items from `partition:glob` alone. A
+collection that shards its item mirror into many files still needs the same
+`collection-mirror` asset registration as an unsharded one; PORTO-FMT-041
+already requires it, and sharding changes nothing about that requirement.
+`partition:glob` is a layout hint for a reader that has already found the
+mirror, through [Item mirror](#raster), not a way to find it.
+
 For spatial schemes (`kdtree`, `h3`, `s2`, `quadkey`, or `a5`), each file's
 path MUST show the area it covers, so that readers can skip files without
 opening them.
