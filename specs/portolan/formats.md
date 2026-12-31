@@ -359,6 +359,20 @@ temporal dimension alongside the spatial ones.
 Such a collection SHOULD also partition by the temporal key, so that one step's
 items can be read without scanning the whole collection.
 
+Partitioning by time is not itself a declaration of a time axis, and the two
+describe different things. `partition:strategy` with a temporal key says how the
+*index* is organised on disk: which files a reader fetches for a given time
+range. A temporal dimension in `cube:dimensions` says the items *are* the steps
+of a single view, and `sampling`, `step`, `count` and `values` say what those
+steps are. A collection may carry either without the other.
+
+An archive of satellite scenes illustrates the difference. It is partitioned by
+time, often by year, because that is how a reader narrows a search. But its
+items overlap in both space and time, and no single composite of them is
+correct: choosing among them by recency or cloud cover is a query a client makes,
+not a property of the collection. Such an archive carries a temporal partition
+key and no temporal dimension, and that is the accurate description of it.
+
 Declaring a time axis does not remove any requirement on the items themselves.
 The collection-level declaration says how the items relate to one another,
 while the item-level temporal fields required by
